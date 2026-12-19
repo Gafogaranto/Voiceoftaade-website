@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#07172b",
-  "theme_color": "#07172b",
+  "background_color": "#faf5e6",
+  "theme_color": "#faf5e6",
   "icons": [
     {
       "src": "assets/voiceoftaade-app-icon.svg",
