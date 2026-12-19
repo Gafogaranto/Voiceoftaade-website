@@ -1,0 +1,6 @@
+/* VOICEOFTAADE visual identity refresh — editorial ivory, ink and antique gold */
+.site-header .brand-logo,.site-header .brand img[src*="voiceoftaade-logo.jpg"],.community-mark img[src*="voiceoftaade-logo.jpg"],.vt-footer-brandmark img[src*="voiceoftaade-logo.jpg"]{content:url("../voiceoftaade-primary.svg")!important;width:clamp(190px,21vw,270px)!important;max-width:42vw!important;height:58px!important;object-fit:contain!important;object-position:left center!important}
+.site-header .brand{min-width:0}
+.vt-footer-brandmark img[src*="voiceoftaade-logo.jpg"]{width:min(100%,360px)!important;height:auto!important;max-width:100%!important}
+.community-mark img[src*="voiceoftaade-logo.jpg"]{width:min(100%,340px)!important;height:auto!important;max-width:100%!important}
+@media(max-width:680px){.site-header .brand-logo,.site-header .brand img[src*="voiceoftaade-logo.jpg"]{width:190px!important;max-width:55vw!important;height:50px!important}}
