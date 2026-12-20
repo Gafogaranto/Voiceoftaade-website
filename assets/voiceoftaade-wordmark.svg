@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 190" role="img" aria-labelledby="title desc">
-<title id="title">VOICEOFTAADE</title><desc id="desc">Voiceoftaade editorial wordmark with the tagline Ideas. Perspectives. Purpose.</desc>
-<rect width="1000" height="190" fill="none"/>
-<text x="500" y="105" text-anchor="middle" fill="#F5E9D5" font-family="Bodoni 72, Didot, 'Times New Roman', Georgia, serif" font-size="91" font-weight="600" letter-spacing="-2.8">VOICEOFTAADE</text>
-<path d="M255 129 H745" stroke="#C89A45" stroke-width="1.5"/>
-<text x="500" y="162" text-anchor="middle" fill="#D8B879" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" letter-spacing="8">IDEAS. PERSPECTIVES. PURPOSE.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+<title id="title">VOICEOFTAADE wordmark</title><desc id="desc">VOICEOFTAADE in an editorial serif with the Ideas. Perspectives. Purpose. signature.</desc>
+<rect width="1200" height="260" fill="none"/>
+<text x="600" y="136" text-anchor="middle" fill="#F3EFE7" font-family="Georgia, 'Times New Roman', serif" font-size="112" letter-spacing="2">VOICEOFTAADE</text>
+<path d="M310 168H890" stroke="#B18A4A" stroke-width="2"/>
+<text x="600" y="218" text-anchor="middle" fill="#B18A4A" font-family="Arial, Helvetica, sans-serif" font-size="23" letter-spacing="9">IDEAS. PERSPECTIVES. PURPOSE.</text>
 </svg>
