@@ -21,3 +21,6 @@
  .site-header .brand-logo{width:min(70vw,245px)!important;max-width:70vw!important;height:66px!important}
  .site-footer .brand-logo,.footer-brand .brand-logo{width:min(100%,340px)!important}
 }
+/* Brand-led welcome panel on the sign-in screen. */
+.account-story .story-mark{display:block!important;width:min(100%,470px)!important;height:auto!important;aspect-ratio:3.5/1!important;margin:0 0 26px!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:12px!important;background:#fff!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+.account-story .story-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
