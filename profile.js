@@ -46,7 +46,7 @@ async function init(){
   db.rpc("get_reader_public_activity",{target_user_id:uid}),
   db.from("reader_profile_books").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   db.from("reader_profile_recommendations").select("*").eq("user_id",uid).order("created_at",{ascending:false})
- ]);
+ ]),"Reader activity and collections",14000).catch(error=>{feedback("Your profile loaded, but some activity is temporarily unavailable: "+error.message);const empty={data:[],error};return [empty,empty,empty,empty,empty,empty];});
  const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
  const pubReplies=(replies.data||[]).filter(x=>{const p=first(x.reader_feed_posts);return p&&(p.visibility==="public"||user?.id===uid);}).map(x=>({id:x.id,kind:"Comment",text:x.body,created_at:x.created_at,community:"Reader conversation"}));
  const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
