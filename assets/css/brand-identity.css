@@ -1,21 +1,23 @@
-/* VOICEOFTAADE identity system — VOT recognition emblem + editorial wordmark */
-:root{--vot-ink:#121212;--vot-ivory:#F3EFE7;--vot-gold:#B18A4A;--vot-stone:#D8D0C3}
-.site-header .brand-logo,.site-header .brand img[src*="voiceoftaade-logo.jpg"],.community-mark img[src*="voiceoftaade-logo.jpg"],.vt-footer-brandmark img[src*="voiceoftaade-logo.jpg"]{content:url("../voiceoftaade-primary.svg")!important;width:clamp(205px,23vw,300px)!important;max-width:46vw!important;height:64px!important;object-fit:contain!important;object-position:left center!important;border-radius:0!important}
-.site-header .brand{min-width:0}
-.vt-footer-brandmark img[src*="voiceoftaade-logo.jpg"]{width:min(100%,390px)!important;height:auto!important;max-width:100%!important}
-.community-mark img[src*="voiceoftaade-logo.jpg"]{width:min(100%,350px)!important;height:auto!important;max-width:100%!important}
-.about-monogram{background:#121212!important;border:1px solid #B18A4A!important;color:#B18A4A!important}
-.about-monogram img{display:block;width:min(78%,320px);height:auto;margin:auto}
-@media(max-width:680px){.site-header .brand-logo,.site-header .brand img[src*="voiceoftaade-logo.jpg"]{width:clamp(170px,52vw,220px)!important;max-width:55vw!important;height:54px!important}}
-
-/* Global brand colour alignment */
-:root{--ink:#121212;--muted:#6F6A60;--paper:#F3EFE7;--white:#FFFFFF;--gold:#B18A4A;--gold-dark:#8F6B35;--line:#D8D0C3;--olive:#121212}
+/* VOICEOFTAADE global visual identity — high-contrast logo variants */
+:root{--vot-ink:#121212;--vot-ivory:#F3EFE7;--vot-gold:#B18A4A;--vot-stone:#D8D0C3;--ink:#121212;--muted:#6F6A60;--paper:#F3EFE7;--white:#FFFFFF;--gold:#B18A4A;--gold-dark:#8F6B35;--line:#D8D0C3;--olive:#121212}
 .announcement{background:#121212!important;color:#D8B879!important}
-.site-header{background:rgba(18,18,18,.98)!important;color:#F3EFE7!important;border-bottom:1px solid rgba(177,138,74,.35)!important}
+.site-header{background:#121212!important;color:#F3EFE7!important;border-bottom:1px solid rgba(177,138,74,.35)!important}
+.site-header .brand{min-width:0;display:flex;align-items:center}
+.site-header .brand-logo{display:block;width:clamp(210px,25vw,310px)!important;max-width:68vw!important;height:78px!important;object-fit:contain!important;object-position:left center!important;border-radius:0!important}
 .site-header nav a:not(.nav-cta),.site-header nav button{color:#F3EFE7!important}
 .site-header nav a:hover,.site-header nav button:hover{color:#D8B879!important}
 .site-header .nav-cta{border-color:#B18A4A!important;color:#F3EFE7!important}
 .site-footer{background:#121212!important;color:#F3EFE7!important}
 .site-footer p,.site-footer .footer-bottom{color:#D8D0C3!important}
+.site-footer .brand-logo,.footer-brand .brand-logo{display:block;width:min(100%,420px)!important;height:auto!important;max-height:126px!important;object-fit:contain!important;border-radius:0!important}
+.community-mark{background:transparent!important;border:0!important;padding:0!important;width:min(100%,420px)!important}
+.community-mark img{display:block;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+.about-monogram{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;color:#B18A4A!important;outline:0!important;transform:none!important;width:min(100%,560px)!important;height:auto!important;min-height:0!important;padding:0!important}
+.about-monogram img{display:block;width:100%!important;height:auto!important;max-width:100%!important;margin:0!important}
+.about-monogram small{display:none!important}
 .button-gold{background:#B18A4A!important;color:#121212!important}
 .eyebrow,.hero h1 em,.section h2 em,.section-heading h2 em{color:#8F6B35}
+@media(max-width:680px){
+ .site-header .brand-logo{width:min(70vw,245px)!important;max-width:70vw!important;height:66px!important}
+ .site-footer .brand-logo,.footer-brand .brand-logo{width:min(100%,340px)!important}
+}
