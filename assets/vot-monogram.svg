@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">VOT monogram</title><desc id="desc">An editorial VOT monogram in black with a muted gold sweep on warm ivory.</desc>
-<rect width="512" height="512" rx="32" fill="#F5EEDC"/>
-<rect x="24" y="24" width="464" height="464" rx="18" fill="none" stroke="#C89A45" stroke-width="2"/>
-<g fill="#171512" font-family="Bodoni 72, Didot, 'Times New Roman', Georgia, serif" font-weight="600">
-<text x="75" y="340" font-size="278" letter-spacing="-34">V</text>
-<text x="188" y="340" font-size="278" letter-spacing="-25">O</text>
-<text x="325" y="340" font-size="278">T</text>
-</g>
-<path d="M62 385 C178 361 282 221 449 158" fill="none" stroke="#B88735" stroke-width="9" stroke-linecap="round"/>
-<path d="M449 158 l-24 2 14 19" fill="none" stroke="#B88735" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">VOT recognition emblem</title><desc id="desc">A gold VOT monogram formed by an architectural V, a circular O and a T crossbar on an ink-black field.</desc>
+<rect width="512" height="512" rx="48" fill="#121212"/>
+<g fill="none" stroke="#B18A4A" stroke-linecap="square" stroke-linejoin="round">
+<path d="M128 76 256 414 384 76" stroke-width="25"/>
+<circle cx="256" cy="258" r="82" stroke-width="19"/>
+<path d="M166 120H346M256 120V176" stroke-width="24"/>
+<path d="M190 385Q256 337 322 385" stroke-width="9" stroke-linecap="round"/>
+</g></svg>
