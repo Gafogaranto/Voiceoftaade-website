@@ -7,3 +7,15 @@
 .about-monogram{background:#121212!important;border:1px solid #B18A4A!important;color:#B18A4A!important}
 .about-monogram img{display:block;width:min(78%,320px);height:auto;margin:auto}
 @media(max-width:680px){.site-header .brand-logo,.site-header .brand img[src*="voiceoftaade-logo.jpg"]{width:clamp(170px,52vw,220px)!important;max-width:55vw!important;height:54px!important}}
+
+/* Global brand colour alignment */
+:root{--ink:#121212;--muted:#6F6A60;--paper:#F3EFE7;--white:#FFFFFF;--gold:#B18A4A;--gold-dark:#8F6B35;--line:#D8D0C3;--olive:#121212}
+.announcement{background:#121212!important;color:#D8B879!important}
+.site-header{background:rgba(18,18,18,.98)!important;color:#F3EFE7!important;border-bottom:1px solid rgba(177,138,74,.35)!important}
+.site-header nav a:not(.nav-cta),.site-header nav button{color:#F3EFE7!important}
+.site-header nav a:hover,.site-header nav button:hover{color:#D8B879!important}
+.site-header .nav-cta{border-color:#B18A4A!important;color:#F3EFE7!important}
+.site-footer{background:#121212!important;color:#F3EFE7!important}
+.site-footer p,.site-footer .footer-bottom{color:#D8D0C3!important}
+.button-gold{background:#B18A4A!important;color:#121212!important}
+.eyebrow,.hero h1 em,.section h2 em,.section-heading h2 em{color:#8F6B35}
