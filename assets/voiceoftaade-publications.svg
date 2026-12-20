@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 480" role="img" aria-labelledby="title desc">
+<title id="title">VOICEOFTAADE PUBLICATIONS</title><desc id="desc">The VOT recognition emblem and VOICEOFTAADE PUBLICATIONS publishing imprint.</desc>
+<rect width="1500" height="480" fill="#121212"/>
+<g transform="translate(48 24) scale(.92)"><g fill="none" stroke="#B18A4A" stroke-linecap="square" stroke-linejoin="round"><path d="M128 76 256 414 384 76" stroke-width="25"/><circle cx="256" cy="258" r="82" stroke-width="19"/><path d="M166 120H346M256 120V176" stroke-width="24"/><path d="M190 385Q256 337 322 385" stroke-width="9" stroke-linecap="round"/></g></g>
+<path d="M480 95V385" stroke="#B18A4A" stroke-width="2"/>
+<text x="540" y="242" fill="#F3EFE7" font-family="Georgia, 'Times New Roman', serif" font-size="108" letter-spacing="1">VOICEOFTAADE</text>
+<text x="548" y="320" fill="#B18A4A" font-family="Arial, Helvetica, sans-serif" font-size="31" letter-spacing="14">PUBLICATIONS</text>
+<text x="548" y="374" fill="#D8D0C3" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="6">IDEAS. PERSPECTIVES. PURPOSE.</text>
+</svg>
