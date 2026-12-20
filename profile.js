@@ -3,6 +3,8 @@ const $=id=>document.getElementById(id),db=window.supabase?.createClient("https:
 let user=null,following=false,profileData=null;
 const journalNames={"chapter-0":"Perspective","chapter-1":"Stillness","chapter-2":"Discipline","chapter-3":"Wisdom Over Noise","chapter-4":"Time","chapter-5":"Love Without Losing Yourself","chapter-6":"Marriage","chapter-7":"Boundaries","chapter-8":"Loyalty","chapter-9":"Forgiveness","chapter-10":"Laziness and Spiritual Disconnection","chapter-11":"Fear","chapter-12":"Dream","chapter-13":"Failure","chapter-14":"Humility","chapter-15":"Likes and Validation","chapter-16":"Faking and Authenticity","chapter-17":"The Soft Life","chapter-18":"The Hustle","chapter-19":"Mental Peace"};
 function feedback(s){$("profileFeedback").textContent=s;}
+function withTimeout(promise,label,ms=12000){let timer;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please check your connection and try again.")),ms);})]).finally(()=>clearTimeout(timer));}
+function showProfileError(error){const message=error?.message||"A connection problem interrupted this profile."; $("profileName").textContent="Reader profile unavailable";feedback(message+" You can retry now.");$("profilePosts").innerHTML='<div class="profile-empty-card"><span>↻</span><h3>We could not load this profile.</h3><p>Your reader data has not been changed. Try the connection again.</p><button type="button" id="retryReaderProfile">Try again</button></div>';$("retryReaderProfile")?.addEventListener("click",()=>location.reload());["publicFavouriteBooks","publicFavourites","publicSaved","publicBookRecommendations","publicReaderRecommendations","publicReadingActivity"].forEach(id=>{const node=$(id);if(node)node.innerHTML='<p class="profile-empty">This section could not be loaded. Refresh to retry.</p>';});}
 function tab(name){document.querySelectorAll("[data-profile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.profileTab===name));document.querySelectorAll("[data-profile-panel]").forEach(p=>{p.hidden=p.dataset.profilePanel!==name;p.classList.toggle("active",!p.hidden);});}
 document.querySelectorAll("[data-profile-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.profileTab)));
 $("profileMenuButton").addEventListener("click",()=>{const m=$("profileMenu");m.hidden=!m.hidden;$("profileMenuButton").setAttribute("aria-expanded",String(!m.hidden));});
@@ -15,13 +17,15 @@ document.addEventListener("click",e=>{if(!e.target.closest(".profile-menu-wrap")
 async function init(){
  $("year").textContent=new Date().getFullYear();
  if(!db){$("profileName").textContent="Reader profile unavailable";return;}
- const session=await db.auth.getSession();user=session.data?.session?.user||null;
+ const session=await withTimeout(db.auth.getSession(),"Reader sign-in check",8000).catch(()=>({data:{session:null}}));user=session.data?.session?.user||null;
  if(!uid)uid=user?.id||null;
  if(!uid){$("profileName").textContent="Sign in to view your reader profile";feedback("Sign in to open your profile, or use a reader profile link.");return;}
- const [pr,card,visibility]=await Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_public_reader_profile_card",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]);
+ const [pr,visibility]=await withTimeout(Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]),"Reader profile",12000);
+ if(pr.error||visibility.error||!first(pr.data)?.id){$("profileName").textContent="Profile not found";feedback("This reader profile is unavailable, private, or could not be verified.");return;}
+ const card=await withTimeout(db.rpc("get_public_reader_profile_card",{target_user_id:uid}),"Profile details",7000).catch(()=>({data:null}));
  profileData={...(first(pr.data)||{}),...(first(card.data)||{})};
- if(pr.error||!profileData.id){$("profileName").textContent="Profile not found";feedback("This reader profile is unavailable or private.");return;}
- const p=profileData,privacy=first(visibility.data)||{};const ownerCheck=await db.rpc("is_community_platform_owner",{target_user:uid});if(ownerCheck.data===true){document.body.classList.add("voiceoftaade-founder");$("founderBadge").hidden=false;}
+ const p=profileData,privacy=first(visibility.data)||{};
+ const ownerCheck=await withTimeout(db.rpc("is_community_platform_owner",{target_user:uid}),"Profile badge",5000).catch(()=>({data:false}));if(ownerCheck.data===true){document.body.classList.add("voiceoftaade-founder");$("founderBadge").hidden=false;}
  if(privacy.profile_visibility==="private"&&user?.id!==uid){$("profileName").textContent="This profile is private";feedback("This reader has chosen to keep their profile private.");return;}
  $("profileName").textContent=p.display_name||"Voiceoftaade reader";
  const handle=String(p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -35,7 +39,7 @@ async function init(){
  $("aboutSince").textContent=date(p.created_at);
  $("aboutProfession").textContent=p.profession||"Not shared";$("aboutEducation").textContent=p.education||"Not shared";$("aboutCity").textContent=p.city||"Not shared";$("aboutCountry").textContent=p.country||"Not shared";$("aboutGenres").textContent=p.favourite_genres||"Not shared";$("aboutCurrentlyReading").textContent=p.currently_reading||"Not shared";$("aboutQuote").textContent=p.favourite_quote||"Not shared";
  if(p.website_url){let u=p.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.website_url;$("aboutWebsite").replaceChildren(a);}else $("aboutWebsite").textContent="Not shared";
- const [counts,posts,replies,activity,bookItems,readerRecs]=await Promise.all([
+ const [counts,posts,replies,activity,bookItems,readerRecs]=await withTimeout(Promise.all([
   db.rpc("get_reader_follow_counts",{target_user_id:uid}),
   db.from("reader_feed_posts").select("id,title,body,visibility,created_at").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
   db.from("reader_feed_comments").select("id,body,created_at,reader_feed_posts(title,visibility,author_id)").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
@@ -56,7 +60,7 @@ async function init(){
  const renderBooks=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,20).map(x=>'<div class="collection-row"><span>▤</span><div><strong>'+esc(x.book_title)+'</strong><small>'+esc(x.book_author||"")+'</small>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+(x.book_url?'<a href="'+esc(x.book_url)+'" target="_blank" rel="noopener noreferrer">View book</a>':"")+'</div></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
  renderBooks("publicFavouriteBooks",favouriteBooksVisible?bookRows.filter(x=>x.item_type==="favourite"):null);
  renderBooks("publicBookRecommendations",recommendationsVisible?bookRows.filter(x=>x.item_type==="recommendation"):null);
- const readerRows=readerRecs.data||[],readerCards=await Promise.all(readerRows.map(async x=>{const r=await db.rpc("get_public_reader_profile_card",{target_user_id:x.recommended_user_id});const p=first(r.data);return {...x,profile:p};}));
+ const readerRows=(readerRecs.data||[]).slice(0,12),readerCards=await withTimeout(Promise.all(readerRows.map(async x=>{const r=await db.rpc("get_public_reader_profile_card",{target_user_id:x.recommended_user_id});const p=first(r.data);return {...x,profile:p};})),"Reader recommendations",8000).catch(()=>[]);
  $("publicReaderRecommendations").innerHTML=readerCards.length?readerCards.filter(x=>x.profile?.id).map(x=>'<div class="collection-row"><span>♧</span><div><strong><a href="profile.html?id='+encodeURIComponent(x.profile.id)+'">'+esc(x.profile.display_name||"Reader")+'</a></strong>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+'</div></div>').join(""):'<p class="profile-empty">No reader recommendations shared yet.</p>';
  const reading=privacy.reading_activity_visibility==="private"&&user?.id!==uid?null:a.reading_activity;
  renderCollection("publicReadingActivity",Array.isArray(reading)?reading.map(x=>({...x,created_at:x.last_read_at, journal_id:x.journal_id+" · "+Math.round(Number(x.progress_percent)||0)+"% read"})):null);
@@ -69,7 +73,7 @@ async function openFollowList(direction){
   $("followListTitle").textContent=title;
   followListItems.innerHTML='<p class="profile-empty">Loading readers…</p>';
   if(!followDialog.open)followDialog.showModal();
-  const {data,error}=await db.rpc("get_public_reader_follow_list",{target_user_id:uid,list_type:direction});
+  let result;try{result=await withTimeout(db.rpc("get_public_reader_follow_list",{target_user_id:uid,list_type:direction}),"Reader connections",10000);}catch(e){followListItems.innerHTML='<p class="profile-empty">This list is taking too long to respond. Please close it and try again.</p>';return;}const {data,error}=result;
   if(error){followListItems.innerHTML='<p class="profile-empty">This list could not be loaded. '+esc(error.message)+'</p>';return;}
   const rows=Array.isArray(data)?data:[];
   if(!rows.length){followListItems.innerHTML='<div class="profile-empty-card"><span>♧</span><h3>No '+title.toLowerCase()+' to show</h3><p>Reader connections will appear here when available.</p></div>';return;}
@@ -100,5 +104,5 @@ async function toggleFollow(){if(!user){location.href="account.html";return;}con
 async function shareProfile(){const url=location.href;try{if(navigator.share)await navigator.share({title:$("profileName").textContent,url});else{await navigator.clipboard.writeText(url);feedback("Profile link copied.");}}catch(e){if(e.name!=="AbortError")feedback("Could not share this profile.");}}
 async function reportProfile(){if(!user){location.href="account.html";return;}const reason=prompt("Why are you reporting this reader?");if(!reason||reason.trim().length<5)return;const r=await db.from("reader_safety_reports").insert({reporter_id:user.id,reported_user_id:uid,reason:reason.trim()});feedback(r.error?r.error.message:"Report sent to the Voiceoftaade moderation team.");}
 async function blockProfile(){if(!user){location.href="account.html";return;}if(!confirm("Block this reader? Their posts will be hidden from supported community feeds."))return;const r=await db.from("reader_blocks").insert({blocker_id:user.id,blocked_id:uid});feedback(r.error?r.error.message:"Reader blocked.");}
-init().catch(e=>{console.error(e);$("profileName").textContent="Could not load profile";feedback(e.message);});
+init().catch(e=>{console.error("Voiceoftaade reader profile error:",e);showProfileError(e);});
 })();
