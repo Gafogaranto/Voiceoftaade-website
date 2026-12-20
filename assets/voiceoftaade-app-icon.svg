@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">VOICEOFTAADE icon</title><desc id="desc">The gold VOT recognition emblem on a deep ink-black square.</desc>
-<rect width="512" height="512" rx="72" fill="#121212"/>
-<g fill="none" stroke="#B18A4A" stroke-linecap="square" stroke-linejoin="round">
-<path d="M128 76 256 414 384 76" stroke-width="25"/>
-<circle cx="256" cy="258" r="82" stroke-width="19"/>
-<path d="M166 120H346M256 120V176" stroke-width="24"/>
-<path d="M190 385Q256 337 322 385" stroke-width="9" stroke-linecap="round"/>
+<title id="title">VOICEOFTAADE app icon</title>
+<desc id="desc">The VOT recognition emblem, drawn in antique gold on an ink-black rounded square.</desc>
+<rect width="512" height="512" rx="88" fill="#121212"/>
+<rect x="10" y="10" width="492" height="492" rx="80" fill="none" stroke="#B18A4A" stroke-opacity=".65" stroke-width="3"/>
+<g fill="none" stroke="#D0A65D" stroke-linecap="square" stroke-linejoin="round">
+ <path d="M111 78 256 430 401 78" stroke-width="30"/><circle cx="256" cy="266" r="91" stroke-width="22"/>
+ <path d="M151 126H361M256 126V184" stroke-width="27"/><path d="M180 407Q256 350 332 407" stroke-width="10" stroke-linecap="round"/>
 </g></svg>
