@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 400" role="img" aria-labelledby="title desc">
+<title id="title">VOICEOFTAADE — light identity lockup</title>
+<desc id="desc">Gold VOT emblem and ink-black VOICEOFTAADE lettering on a clean white field.</desc>
+<rect width="1400" height="400" rx="28" fill="#FFFFFF"/>
+<rect x="12" y="12" width="1376" height="376" rx="20" fill="none" stroke="#B18A4A" stroke-opacity=".78" stroke-width="2"/>
+<g transform="translate(42 0) scale(.76)" fill="none" stroke="#B18A4A" stroke-linecap="square" stroke-linejoin="round">
+ <path d="M128 76 256 414 384 76" stroke-width="25"/><circle cx="256" cy="258" r="82" stroke-width="19"/>
+ <path d="M166 120H346M256 120V176" stroke-width="24"/><path d="M190 385Q256 337 322 385" stroke-width="9" stroke-linecap="round"/>
+</g>
+<path d="M390 68V332" stroke="#B18A4A" stroke-width="2" opacity=".8"/>
+<text x="455" y="177" fill="#121212" font-family="Georgia, 'Times New Roman', serif" font-size="108" letter-spacing="1.5">VOICEOFTAADE</text>
+<text x="462" y="242" fill="#8F6B35" font-family="Arial, Helvetica, sans-serif" font-size="31" letter-spacing="13">PUBLICATIONS</text>
+<text x="462" y="304" fill="#6F6A60" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="6">IDEAS. PERSPECTIVES. PURPOSE.</text>
+</svg>
