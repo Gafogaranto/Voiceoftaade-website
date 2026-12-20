@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dfa0"/><stop offset=".55" stop-color="#c69a4b"/><stop offset="1" stop-color="#8d6428"/></linearGradient><radialGradient id="b"><stop stop-color="#29251e"/><stop offset="1" stop-color="#100f0d"/></radialGradient></defs><rect width="512" height="512" rx="72" fill="url(#b)"/><circle cx="256" cy="256" r="214" fill="none" stroke="url(#g)" stroke-width="3" opacity=".65"/><g fill="#f8f1df" font-family="Bodoni 72, Didot, Georgia, serif" font-weight="600" text-anchor="middle"><text x="250" y="310" font-size="220" letter-spacing="-26">VOT</text></g><path d="M112 154 C182 60 330 70 393 172 C437 245 393 346 302 372 C205 400 112 342 116 259 C119 211 158 174 211 160 C274 143 343 171 394 224" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/><path d="M106 273 C202 234 300 190 405 162" fill="none" stroke="#f5dfa0" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">VOICEOFTAADE icon</title><desc id="desc">The gold VOT recognition emblem on a deep ink-black square.</desc>
+<rect width="512" height="512" rx="72" fill="#121212"/>
+<g fill="none" stroke="#B18A4A" stroke-linecap="square" stroke-linejoin="round">
+<path d="M128 76 256 414 384 76" stroke-width="25"/>
+<circle cx="256" cy="258" r="82" stroke-width="19"/>
+<path d="M166 120H346M256 120V176" stroke-width="24"/>
+<path d="M190 385Q256 337 322 385" stroke-width="9" stroke-linecap="round"/>
+</g></svg>
