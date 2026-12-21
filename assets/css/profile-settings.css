@@ -9,3 +9,29 @@ body.reader-settings-page{background:#f2f5f2!important;color:#21372d}.reader-set
 .settings-library-item p{margin:6px 0 0;color:#66766d;font-size:.72rem;line-height:1.5}
 .settings-library-item button{border:1px solid #eadbd8;border-radius:999px;background:#fff7f6;color:#a14b42;padding:6px 10px;font-size:.65rem;font-weight:800;cursor:pointer}
 @media(max-width:760px){.settings-shelf{margin:14px 0 0;padding:13px}.shelf-form{padding:12px}.settings-library-item{padding:10px}}
+
+
+/* Reader identity and guided onboarding */
+.onboarding-intro{margin:18px 0 0;padding:18px 20px;border:1px solid #d9e9dd;border-radius:14px;background:linear-gradient(120deg,#edf7ef,#f7f5ed)}
+.onboarding-kicker{display:block;color:#a17a32;font-size:.61rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.onboarding-intro h2{margin:5px 0;color:#1d3b30;font-size:1.12rem}
+.onboarding-intro p{margin:0;color:#68786e;font-size:.76rem;line-height:1.65}
+.official-follow-card{display:flex;align-items:flex-start;gap:15px;margin:18px 0;padding:18px;border:1px solid #e6dfc9;border-radius:14px;background:linear-gradient(135deg,#fffdf7,#f5f8f4);box-shadow:0 8px 22px #1c3b2d08}
+.official-follow-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#173e36,#315f52);color:#f4d28a;font:700 1.3rem Georgia,serif}
+.official-follow-copy{min-width:0;flex:1}
+.official-follow-copy h3{margin:4px 0 6px;color:#213e32;font-size:.95rem}
+.official-follow-copy>p:not(.settings-status){margin:0;color:#738077;font-size:.72rem;line-height:1.65}
+.official-follow-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.official-follow-actions button{min-height:37px;padding:0 13px;border:1px solid #dce5dc;border-radius:8px;background:#fff;color:#315f52;font-size:.7rem;font-weight:800;cursor:pointer}
+.official-follow-actions button:first-child{border-color:#0b5c4b;background:#0b5c4b;color:#fff}
+.official-follow-actions button:disabled{opacity:.6;cursor:default}
+.username-availability{font-size:.67rem;font-weight:650;color:#829087}
+.username-availability[data-state="available"]{color:#287354}
+.username-availability[data-state="taken"],.username-availability[data-state="invalid"]{color:#a24840}
+.username-availability[data-state="checking"]{color:#8b743f}
+.onboarding-mode .settings-shell{max-width:850px}
+.onboarding-mode .settings-nav{display:none}
+.onboarding-mode .settings-layout{grid-template-columns:minmax(0,1fr)}
+.onboarding-mode .settings-panel{border-color:#dfe9e1;box-shadow:0 16px 40px #1c3b2d0c}
+.onboarding-mode .settings-shelf{display:none}
+@media(max-width:600px){.official-follow-card{padding:14px;gap:11px}.official-follow-mark{flex-basis:40px;width:40px;height:40px}.official-follow-actions{display:grid;grid-template-columns:1fr}.official-follow-actions button{width:100%}.onboarding-intro{padding:15px}}
