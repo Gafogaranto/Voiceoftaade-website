@@ -58,7 +58,7 @@
     $("submitAuth").innerHTML = signup ? "Create free account <span>→</span>" : "Sign in <span>→</span>";
     $("forgotPassword").hidden = signup;
     $("formNote").textContent = signup
-      ? "Use an email address you can access. If email confirmation is enabled, check your inbox to verify your account."
+      ? "After confirming your email, complete your unique username, location, education, city and country before entering the reader community."
       : "Your account is for reader features. Public articles remain available without signing in.";
     status("authStatus", "");
   }
