@@ -95,7 +95,7 @@
     if (user?.id) {
       // Signed-in readers use the concise public-facing profile. Account editing and privacy
       // controls live behind the profile menu in profile-settings.html.
-      location.replace("profile.html?id=" + encodeURIComponent(user.id));
+      location.replace("index.html");
       return;
     }
     currentUser = user;
