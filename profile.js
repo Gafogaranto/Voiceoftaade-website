@@ -55,7 +55,7 @@ async function init(){
   db.from("reader_profile_books").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   db.from("reader_profile_recommendations").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   db.rpc("get_reader_creator_subscription_counts",{target_creator_id:uid})
- ]),"Reader activity and collections",14000).catch(error=>{feedback("Your profile loaded, but some activity is temporarily unavailable: "+error.message);const empty={data:[],error};return [empty,empty,empty,empty,empty,empty];});
+ ]),"Reader activity and collections",14000).catch(error=>{feedback("Your profile loaded, but some activity is temporarily unavailable: "+error.message);const empty={data:[],error};return [empty,empty,empty,empty,empty,empty,empty];});
  const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
  const pubReplies=(replies.data||[]).filter(x=>{const p=first(x.reader_feed_posts);return p&&(p.visibility==="public"||user?.id===uid);}).map(x=>({id:x.id,kind:"Comment",text:x.body,created_at:x.created_at,community:"Reader conversation"}));
  const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -118,7 +118,7 @@ async function bindProfileActions(privacy){
  const own=user?.id===uid;
  $("editProfileMenu").hidden=!own;
  $("settingsMenu").hidden=!own;
- $("subscribeButton").hidden=true;
+ 
  if(own){
   $("followButton").hidden=true;
   $("messageRequestButton").hidden=true;
@@ -145,18 +145,18 @@ async function requestMessage(){if(!user){location.href="account.html";return;}c
 async function toggleFollow(){
  if(!user){location.href="account.html";return;}
  const button=$("followButton");if(button.disabled)return;
- button.disabled=true;
+ const previous=following;button.disabled=true;
  try{
   const result=await db.rpc("set_reader_follow",{target_user_id:uid,should_follow:!following});
   if(result.error)throw result.error;
   following=result.data===true;
   button.textContent=following?"Following":"Follow";
-  $("followersCount").textContent=Math.max(0,Number($("followersCount").textContent)+(following?1:-1));
+  if(previous!==following)$("followersCount").textContent=Math.max(0,Number($("followersCount").textContent)+(following?1:-1));
   feedback(following?"You are now following this reader.":"You have unfollowed this reader.");
  }catch(error){feedback(error.message||"Your follow setting could not be updated.");}
  finally{button.disabled=false;}
 }
-async function shareProfile(){const url=location.href;try{if(navigator.share)await navigator.share({title:$("profileName").textContent,url});else{await navigator.clipboard.writeText(url);feedback("Profile link copied.");}}catch(e){if(e.name!=="AbortError")feedback("Could not share this profile.");}}
+async function shareProfile(){const url=location.href;try{if(navigator.share)await navigator.share({title:$("profileName").textContent+" · Voiceoftaade",text:"Discover "+$("profileName").textContent+" on Voiceoftaade and follow their reader updates.",url});else{await navigator.clipboard.writeText(url);feedback("Profile link copied.");}}catch(e){if(e.name!=="AbortError")feedback("Could not share this profile.");}}
 async function reportProfile(){if(!user){location.href="account.html";return;}const reason=prompt("Why are you reporting this reader?");if(!reason||reason.trim().length<5)return;const r=await db.from("reader_safety_reports").insert({reporter_id:user.id,reported_user_id:uid,reason:reason.trim()});feedback(r.error?r.error.message:"Report sent to the Voiceoftaade moderation team.");}
 async function blockProfile(){if(!user){location.href="account.html";return;}if(!confirm("Block this reader? Their posts will be hidden from supported community feeds."))return;const r=await db.from("reader_blocks").insert({blocker_id:user.id,blocked_id:uid});feedback(r.error?r.error.message:"Reader blocked.");}
 init().catch(e=>{console.error("Voiceoftaade reader profile error:",e);showProfileError(e);});
