@@ -20,6 +20,7 @@ async function init(){
  const session=await withTimeout(db.auth.getSession(),"Reader sign-in check",8000).catch(()=>({data:{session:null}}));user=session.data?.session?.user||null;
  if(!uid)uid=user?.id||null;
  if(!uid){$("profileName").textContent="Sign in to view your reader profile";feedback("Sign in to open your profile, or use a reader profile link.");return;}
+ if(user?.id===uid){const completion=await withTimeout(db.from("profiles").select("profile_completed").eq("id",uid).maybeSingle(),"Reader onboarding check",6000).catch(()=>({data:null,error:true}));if(completion.data?.profile_completed!==true){location.replace("profile-settings.html?onboarding=1");return;}}
  const [pr,visibility]=await withTimeout(Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]),"Reader profile",12000);
  let base=first(pr.data),feedOnly=false,privacy=first(visibility.data)||{};
  if(!base?.id&&!pr.error){
@@ -34,7 +35,8 @@ async function init(){
  const ownerCheck=await withTimeout(db.rpc("is_community_platform_owner",{target_user:uid}),"Profile badge",5000).catch(()=>({data:false}));if(ownerCheck.data===true){document.body.classList.add("voiceoftaade-founder");$("founderBadge").hidden=false;}
  if(!feedOnly&&privacy.profile_visibility==="private"&&user?.id!==uid){$("profileName").textContent="This profile is private";feedback("This reader has chosen to keep their profile private.");return;}
  $("profileName").textContent=p.display_name||"Voiceoftaade reader";
- const handle=String(p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const usernameResult=await withTimeout(db.rpc("get_public_reader_usernames",{target_user_ids:[uid]}),"Reader username",5000).catch(()=>({data:null}));const usernameRow=first(usernameResult.data);p.username=usernameRow?.username||p.username||null;
+ const handle=String(p.username||p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"");
  $("profileHandle").textContent="@"+(handle||"reader");
  $("profileBio").textContent=p.bio||"A reader in the Voiceoftaade community.";
  $("profileAvatar").innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"V").slice(0,1).toUpperCase());
