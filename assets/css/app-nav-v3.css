@@ -26,3 +26,9 @@ body.has-app-nav{padding-bottom:0!important}
  .site-header nav.vt-primary-nav .vt-account-link{justify-content:center;margin:7px 0 0;padding:12px 16px}
 }
 @media(prefers-reduced-motion:reduce){.site-header nav.vt-primary-nav a{transition:none}}
+
+/* Signed-in reader shortcut */
+.site-header nav.vt-primary-nav .vt-nav-signout{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;border:1px solid #dfc9bd;border-radius:999px;background:#fff7f2;color:#9b493b;font:600 .82rem/1.2 "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.site-header nav.vt-primary-nav .vt-nav-signout:hover{border-color:#c85a48;background:#ffede5}
+.site-header nav.vt-primary-nav .vt-nav-signout[hidden]{display:none!important}
+@media(max-width:820px){.site-header nav.vt-primary-nav .vt-nav-signout{justify-content:flex-start;min-height:44px;margin:4px 0 0;padding:11px 14px;border-radius:10px}}
