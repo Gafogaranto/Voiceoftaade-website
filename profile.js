@@ -21,12 +21,18 @@ async function init(){
  if(!uid)uid=user?.id||null;
  if(!uid){$("profileName").textContent="Sign in to view your reader profile";feedback("Sign in to open your profile, or use a reader profile link.");return;}
  const [pr,visibility]=await withTimeout(Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]),"Reader profile",12000);
- if(pr.error||visibility.error||!first(pr.data)?.id){$("profileName").textContent="Profile not found";feedback("This reader profile is unavailable, private, or could not be verified.");return;}
- const card=await withTimeout(db.rpc("get_public_reader_profile_card",{target_user_id:uid}),"Profile details",7000).catch(()=>({data:null}));
- profileData={...(first(pr.data)||{}),...(first(card.data)||{})};
- const p=profileData,privacy=first(visibility.data)||{};
+ let base=first(pr.data),feedOnly=false,privacy=first(visibility.data)||{};
+ if(!base?.id&&!pr.error){
+  const feedProfile=await withTimeout(db.rpc("get_public_reader_feed_profile",{target_user_id:uid}),"Public reader identity",7000).catch(()=>({data:null,error:true}));
+  base=first(feedProfile.data);feedOnly=!!base?.id;
+  if(feedOnly)privacy={profile_visibility:"public",reading_activity_visibility:"private",favourites_visibility:"private",saved_collections_visibility:"private",favourite_books_visibility:"private",recommendations_visibility:"private",allow_message_requests:false};
+ }
+ if(!base?.id||(!feedOnly&&visibility.error)){$("profileName").textContent="Profile not found";feedback("This reader profile is unavailable, private, or could not be verified.");return;}
+ const card=feedOnly?{data:null}:await withTimeout(db.rpc("get_public_reader_profile_card",{target_user_id:uid}),"Profile details",7000).catch(()=>({data:null}));
+ profileData={...base,...(first(card.data)||{})};
+ const p=profileData;
  const ownerCheck=await withTimeout(db.rpc("is_community_platform_owner",{target_user:uid}),"Profile badge",5000).catch(()=>({data:false}));if(ownerCheck.data===true){document.body.classList.add("voiceoftaade-founder");$("founderBadge").hidden=false;}
- if(privacy.profile_visibility==="private"&&user?.id!==uid){$("profileName").textContent="This profile is private";feedback("This reader has chosen to keep their profile private.");return;}
+ if(!feedOnly&&privacy.profile_visibility==="private"&&user?.id!==uid){$("profileName").textContent="This profile is private";feedback("This reader has chosen to keep their profile private.");return;}
  $("profileName").textContent=p.display_name||"Voiceoftaade reader";
  const handle=String(p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
  $("profileHandle").textContent="@"+(handle||"reader");
