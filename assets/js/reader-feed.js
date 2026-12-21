@@ -81,7 +81,7 @@ async function sharePostImage(post){
 async function suggestions(){
  const target=$("readerStories");if(target){
   target.innerHTML='<span class="feed-muted">Finding recent reader updates…</span>';
-  let q=db.from("reader_feed_posts").select("id,author_id,title,body,created_at").eq("visibility","public").order("created_at",{ascending:false}).limit(30);
+  let q=db.from("reader_feed_posts").select("id,author_id,title,body,created_at").order("created_at",{ascending:false}).limit(30);
   if(user){const f=await db.from("reader_follows").select("followed_id").eq("follower_id",user.id);const ids=(f.data||[]).map(x=>x.followed_id);if(ids.length)q=q.in("author_id",ids);}
   const r=await q;if(!r.error){const rows=r.data||[];await getProfiles(rows.map(x=>x.author_id));const seen=new Set(),stories=[];rows.forEach(x=>{if(!seen.has(x.author_id)&&profiles.has(x.author_id)){seen.add(x.author_id);stories.push(x);}});
    target.innerHTML=stories.length?stories.slice(0,12).map(x=>{const p=profiles.get(x.author_id)||{};return '<button class="reader-story" type="button" data-story-post="'+esc(x.id)+'" title="Open '+esc(p.display_name||"reader")+' latest update"><span class="reader-story-ring">'+avatar(p)+'</span><strong>'+esc(p.display_name||"Reader")+'</strong><small>'+ago(x.created_at)+'</small></button>';}).join(""):'<p class="feed-muted">Reader updates will appear here as people publish.</p>';
