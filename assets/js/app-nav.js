@@ -61,7 +61,8 @@ const platform=document.createElement("link");platform.rel="stylesheet";platform
 const brandStylesheet=document.createElement("link");brandStylesheet.rel="stylesheet";brandStylesheet.href="assets/css/brand-identity.css?v=20261220-vot3";document.head.appendChild(brandStylesheet);
 if(window.supabase?.createClient){
  try{
-  const client=window.supabase.createClient("https://qnnmbngxunmjerpeoxrr.supabase.co","sb_publishable_S2_edmXWLvlB4P5Pyr-hDg_JLnP0F67");
+  const navAuthStorage={getItem(key){try{return localStorage.getItem(key)??sessionStorage.getItem(key);}catch(_){return null;}},setItem(key,value){try{if(sessionStorage.getItem(key)!==null)sessionStorage.setItem(key,value);else localStorage.setItem(key,value);}catch(_){try{sessionStorage.setItem(key,value);}catch(__){}}},removeItem(key){try{localStorage.removeItem(key);sessionStorage.removeItem(key);}catch(_){}}};
+  const client=window.supabase.createClient("https://qnnmbngxunmjerpeoxrr.supabase.co","sb_publishable_S2_edmXWLvlB4P5Pyr-hDg_JLnP0F67",{auth:{persistSession:true,autoRefreshToken:true,storage:navAuthStorage}});
   const navSignOut=nav.querySelector("#vtNavSignOut");
   client.auth.getUser().then(async({data})=>{
    if(data?.user){const link=nav.querySelector(".vt-profile-link");link.href="profile.html?id="+encodeURIComponent(data.user.id);if(navSignOut){navSignOut.hidden=false;navSignOut.addEventListener("click",async()=>{navSignOut.disabled=true;navSignOut.textContent="Signing out…";const result=await client.auth.signOut({scope:"local"});if(result.error){navSignOut.disabled=false;navSignOut.textContent="Sign out";window.alert("Sign out failed. Please try again.");return;}location.href="account.html";});}
