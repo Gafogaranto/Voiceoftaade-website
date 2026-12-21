@@ -35,7 +35,7 @@ nav.innerHTML=
 '</div></div>'+
 '<a class="vt-nav-link '+(active("events")?"is-active":"")+'" href="events.html"'+(active("events")?' aria-current="page"':"")+'>'+icons.events+'<span>Events</span></a>'+
 '<a class="vt-nav-link '+(active("about")?"is-active":"")+'" href="about.html"'+(active("about")?' aria-current="page"':"")+'>'+icons.about+'<span>About</span></a>'+
-'<a class="vt-nav-link vt-profile-link" href="profile.html"'+(["profile.html","profile-settings.html","account.html"].includes(current)?' aria-current="page"':"")+'>'+icons.profile+'<span>My profile</span></a>';
+'<a class="vt-nav-link vt-profile-link" href="profile.html"'+(["profile.html","profile-settings.html","account.html"].includes(current)?' aria-current="page"':"")+'>'+icons.profile+'<span>My profile</span></a>'+'<button class="vt-nav-signout" id="vtNavSignOut" type="button" hidden>Sign out</button>';
 let back=header.querySelector(".vt-back-button");
 if(!back){back=document.createElement("button");back.type="button";back.className="vt-back-button";back.innerHTML=icons.back+'<span>Back</span>';back.setAttribute("aria-label","Go to the previous page or homepage");}
 back.hidden=current===home;
@@ -62,8 +62,9 @@ const brandStylesheet=document.createElement("link");brandStylesheet.rel="styles
 if(window.supabase?.createClient){
  try{
   const client=window.supabase.createClient("https://qnnmbngxunmjerpeoxrr.supabase.co","sb_publishable_S2_edmXWLvlB4P5Pyr-hDg_JLnP0F67");
+  const navSignOut=nav.querySelector("#vtNavSignOut");
   client.auth.getUser().then(async({data})=>{
-   if(data?.user){const link=nav.querySelector(".vt-profile-link");link.href="profile.html?id="+encodeURIComponent(data.user.id);
+   if(data?.user){const link=nav.querySelector(".vt-profile-link");link.href="profile.html?id="+encodeURIComponent(data.user.id);if(navSignOut){navSignOut.hidden=false;navSignOut.addEventListener("click",async()=>{navSignOut.disabled=true;navSignOut.textContent="Signing out…";const result=await client.auth.signOut({scope:"local"});if(result.error){navSignOut.disabled=false;navSignOut.textContent="Sign out";window.alert("Sign out failed. Please try again.");return;}location.href="account.html";});}
     const ownerLink=nav.querySelector("#vtOwnerApprovalLink");const staffCheck=await client.rpc("is_community_platform_staff");if(ownerLink&&!staffCheck.error&&staffCheck.data===true)ownerLink.hidden=false;
     const badge=nav.querySelector("#activityNavBadge");const r=await client.from("reader_activity_notifications").select("id",{count:"exact",head:true}).eq("recipient_id",data.user.id).is("read_at",null);
     if(badge&&!r.error&&r.count>0){badge.textContent=r.count>99?"99+":String(r.count);badge.hidden=false;}
