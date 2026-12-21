@@ -111,3 +111,6 @@ grant execute on function public.get_reader_profile_insights(uuid) to authentica
 grant execute on function public.set_reader_follow(uuid,boolean) to authenticated;
 revoke all on function public.get_reader_creator_subscription_counts(uuid) from public;
 grant execute on function public.get_reader_creator_subscription_counts(uuid) to anon,authenticated;
+
+-- Retire the previous helper that returned public free/paid subscription breakdowns.
+drop function if exists private.get_reader_creator_subscription_counts(uuid);
