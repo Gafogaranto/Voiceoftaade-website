@@ -35,3 +35,57 @@ body.reader-settings-page{background:#f2f5f2!important;color:#21372d}.reader-set
 .onboarding-mode .settings-panel{border-color:#dfe9e1;box-shadow:0 16px 40px #1c3b2d0c}
 .onboarding-mode .settings-shelf{display:none}
 @media(max-width:600px){.official-follow-card{padding:14px;gap:11px}.official-follow-mark{flex-basis:40px;width:40px;height:40px}.official-follow-actions{display:grid;grid-template-columns:1fr}.official-follow-actions button{width:100%}.onboarding-intro{padding:15px}}
+
+
+/* Settings & privacy — redesigned account workspace */
+.reader-settings-page{min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#e7efe7 0,transparent 34%),#f5f7f3!important;color:#20392e}
+.settings-shell{width:min(1180px,calc(100% - 34px));max-width:1180px;margin:34px auto 76px}
+.settings-heading{padding:0 0 24px}
+.settings-heading>a{display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;color:#53705d;font-size:.72rem;font-weight:750;text-decoration:none}
+.settings-eyebrow{color:#a18b5f;font-size:.64rem;font-weight:850;letter-spacing:.18em}
+.settings-heading h1{margin:6px 0;color:#1b3b2e;font:600 clamp(2rem,4vw,3rem) "Playfair Display",Georgia,serif;letter-spacing:-.035em}
+.settings-heading>p:not(.settings-eyebrow){max-width:640px;color:#78867b;font-size:.83rem;line-height:1.7}
+.settings-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;align-items:start}
+.settings-nav{position:sticky;top:90px;display:grid;gap:7px;padding:12px;border:1px solid #e2eae1;border-radius:17px;background:#fff;box-shadow:0 12px 35px #1c382b08}
+.settings-nav button{display:flex;align-items:center;min-height:45px;padding:0 13px;border:0;border-radius:11px;background:transparent;color:#718076;text-align:left;font-size:.75rem;font-weight:750;cursor:pointer;transition:.18s}
+.settings-nav button:hover{background:#f4f8f2;color:#315f4e}
+.settings-nav button.active{background:#eaf2e9;color:#214b38}
+.settings-panels{min-width:0}
+.settings-panel{padding:clamp(18px,3vw,30px);border:1px solid #e0e9df;border-radius:20px;background:#fff;box-shadow:0 15px 45px #1c382b09}
+.settings-panel-heading{margin-bottom:20px}
+.settings-panel-heading h2{margin:0;color:#1e4031;font:600 1.45rem "Playfair Display",Georgia,serif}
+.settings-panel-heading p{margin:7px 0 0;color:#829087;font-size:.75rem;line-height:1.6}
+.photo-settings,.cover-settings{padding:16px;border:1px solid #e7eee6;border-radius:15px;background:#fafcf9}
+.photo-settings{display:flex;align-items:center;gap:16px;margin:16px 0 12px}
+.photo-preview{width:76px;height:76px;flex:0 0 76px;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#164b3b,#c5a36a);box-shadow:0 4px 16px #1d3b2d20}
+.photo-settings strong{color:#2b4938;font-size:.82rem}
+.photo-settings p,.cover-settings p{color:#829087;font-size:.68rem;line-height:1.55}
+.cover-settings{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.cover-preview{height:76px;flex:1;min-width:0;border-radius:10px;background:linear-gradient(120deg,#0b3d33,#266d58 60%,#b18e56)}
+.cover-preview span{font-size:.55rem;letter-spacing:.15em}
+.upload-link{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 12px;border:1px solid #d8e5d7;border-radius:9px;background:#fff;color:#315f4e;font-size:.67rem;font-weight:800;cursor:pointer}
+.upload-link:hover{background:#edf5ed}
+.settings-form{display:grid;gap:15px}
+.settings-form label{display:grid;gap:7px;color:#385343;font-size:.72rem;font-weight:750}
+.settings-form input,.settings-form textarea,.settings-form select{width:100%;min-height:45px;padding:11px 13px;border:1px solid #dfe8df;border-radius:10px;background:#fcfdfb;color:#243d30;font:500 .78rem "DM Sans",sans-serif;outline:none;transition:border-color .18s,box-shadow .18s}
+.settings-form textarea{min-height:90px;resize:vertical}
+.settings-form input:focus,.settings-form textarea:focus,.settings-form select:focus{border-color:#7da58a;box-shadow:0 0 0 3px #dcebdd}
+.settings-form input::placeholder,.settings-form textarea::placeholder{color:#a5b0a6}
+.settings-note{color:#8a968c;font-size:.63rem;font-weight:450;line-height:1.6}
+.settings-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.settings-save{min-height:45px;justify-self:start;padding:0 20px;border:0;border-radius:10px;background:#164b3b;color:#fff;font-size:.72rem;font-weight:850;cursor:pointer;box-shadow:0 7px 17px #164b3b20}
+.settings-save:hover{background:#0d3d30}
+.settings-status{min-height:16px;margin:0;color:#718477;font-size:.68rem;line-height:1.5}
+.settings-shelf{display:grid;gap:15px;margin-top:28px;padding-top:25px;border-top:1px solid #e9eee8}
+.shelf-form{padding:17px;border:1px solid #e6ece5;border-radius:14px;background:#fbfcfa}
+.shelf-form h3{margin:0;color:#284a38;font-size:.86rem}
+.settings-library-list{display:grid;gap:8px}
+.settings-library-list>div{padding:13px;border:1px solid #e8eee7;border-radius:12px;background:#fbfcfa}
+.security-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #edf1ec;color:#607166;font-size:.74rem}
+.security-item strong{color:#2b4a38}
+.signout-button{min-height:37px;padding:0 13px;border:1px solid #e9d7d4;border-radius:9px;background:#fff8f6;color:#a44f45;font-size:.68rem;font-weight:800}
+.settings-panel[hidden],.settings-nav button[hidden]{display:none!important}
+.onboarding-intro{border-radius:15px;background:linear-gradient(120deg,#eef6ed,#f8f5eb)}
+.official-follow-card{border-radius:15px;box-shadow:none}
+@media(max-width:780px){.settings-shell{width:calc(100% - 22px);margin:20px auto 55px}.settings-layout{grid-template-columns:1fr;gap:12px}.settings-nav{position:relative;top:auto;display:flex;overflow:auto;padding:7px}.settings-nav button{flex:0 0 auto;min-height:39px;padding:0 12px;white-space:nowrap}.settings-panel{border-radius:16px}}
+@media(max-width:560px){.settings-heading h1{font-size:2.1rem}.settings-panel{padding:16px 13px}.settings-two-col{grid-template-columns:1fr;gap:13px}.photo-settings{align-items:flex-start}.cover-settings{align-items:stretch;flex-direction:column}.cover-preview{flex:none}.settings-save{width:100%;justify-self:stretch}.security-item{align-items:flex-start;flex-direction:column}.signout-row{align-items:center;flex-direction:row}}
