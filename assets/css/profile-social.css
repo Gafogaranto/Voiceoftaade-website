@@ -180,3 +180,19 @@ body.reader-social-page{background:#f1f4f2!important;color:#1e3029!important}
 .profile-insights-note{margin:14px 0 0;color:#829087;font-size:.65rem;line-height:1.65}
 @media(max-width:850px){.social-profile-identity{flex-wrap:wrap;align-items:center}.social-profile-actions{margin-left:auto}.identity-copy{flex-basis:calc(100% - 175px)}.profile-insights-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.social-profile-shell{width:calc(100% - 20px);margin:14px auto 42px}.social-profile-card{border-radius:17px}.social-cover{height:180px;border-radius:16px 16px 0 0}.social-profile-identity{gap:12px;padding:0 14px 17px}.social-avatar{flex-basis:104px;width:104px;height:104px;margin-top:-48px;border-width:5px}.identity-copy{flex-basis:calc(100% - 120px)}.identity-copy h1{font-size:1.32rem}.identity-copy .social-bio{font-size:.74rem}.social-profile-actions{width:100%;margin:0;justify-content:flex-start}.profile-primary,.profile-secondary{flex:1;padding:0 10px}.social-stats{gap:6px}.profile-stat-link,.profile-stat-static{min-width:0;padding:8px}.profile-stat-link strong,.profile-stat-static strong{font-size:.85rem}.profile-stat-link span,.profile-stat-static span{font-size:.57rem}.profile-stat-static small{font-size:.49rem}.social-profile-tabs{padding:10px;gap:3px}.social-profile-tabs button{padding:9px 11px;font-size:.64rem}.social-tab-panel{padding:15px 13px;border-radius:15px}.about-grid{grid-template-columns:1fr}.profile-insights-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-insight-row{grid-template-columns:minmax(110px,1fr) repeat(2,minmax(54px,.45fr));gap:8px;padding:11px 10px}.profile-insight-row>span:nth-last-child(-n+2){display:none}.profile-insights-table-head{align-items:start;flex-direction:column;gap:4px}}
+
+/* Profile menu visibility and creator-only audience insights */
+.profile-menu [hidden]{display:none!important}
+.creator-stats-block{margin:0 0 22px;padding:18px;border:1px solid #e5ece4;border-radius:16px;background:#fff}
+.creator-stats-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.creator-stats-heading h3{margin:4px 0 0;color:#234536;font:600 1.2rem "Playfair Display",Georgia,serif}
+.creator-people-list{display:grid;gap:4px;margin-top:12px}
+.creator-person-row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:11px;color:#284637;text-decoration:none}
+.creator-person-row:hover{background:#f3f7f1}
+.creator-person-avatar{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;overflow:hidden;border-radius:50%;background:#e9f0e7;color:#315d48;font-weight:800}
+.creator-person-avatar img{width:100%;height:100%;object-fit:cover}
+.creator-person-copy{display:grid;gap:3px;min-width:0;flex:1}
+.creator-person-copy strong{font-size:.78rem}
+.creator-person-copy small{color:#849187;font-size:.63rem}
+.creator-tier{display:inline-block;padding:2px 7px;border-radius:999px;background:#edf4eb;color:#37664c;font-weight:800;text-transform:capitalize}
+@media(max-width:600px){.creator-stats-block{padding:13px}.creator-stats-heading{align-items:start;flex-direction:column}}
