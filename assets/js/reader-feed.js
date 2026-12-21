@@ -159,7 +159,7 @@ $("postForm").addEventListener("submit",async e=>{
 });
 document.querySelectorAll("[data-feed-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.feedFilter;document.querySelectorAll("[data-feed-filter]").forEach(x=>x.classList.toggle("active",x===b));load(true);}));
 $("refreshFeed").addEventListener("click",()=>load(true));
-$("readerStories")?.addEventListener("click",e=>{const b=e.target.closest("[data-story-post]");if(!b)return;const target=document.getElementById("post-"+b.dataset.storyPost);if(target)target.scrollIntoView({behavior:"smooth",block:"center"});else{filter="for-you";document.querySelectorAll("[data-feed-filter]").forEach(x=>x.classList.toggle("active",x.dataset.feedFilter===filter));load(true).then(()=>document.getElementById("post-"+b.dataset.storyPost)?.scrollIntoView({behavior:"smooth",block:"center"}));}});$("loadMorePosts").addEventListener("click",()=>load());
+$("readerStories")?.addEventListener("click",async e=>{const b=e.target.closest("[data-story-post]");if(!b)return;const id=b.dataset.storyPost;filter="for-you";document.querySelectorAll("[data-feed-filter]").forEach(x=>x.classList.toggle("active",x.dataset.feedFilter===filter));if(!document.getElementById("post-"+id)){await load(true);while(!document.getElementById("post-"+id)&&hasMore)await load();}document.getElementById("post-"+id)?.scrollIntoView({behavior:"smooth",block:"center"});});$("loadMorePosts").addEventListener("click",()=>load());
 let pendingEchoPost=null;
 function openEchoDialog(id){pendingEchoPost=id;$("echoCommentary").value="";$("echoDialog").hidden=false;$("echoCommentary").focus();}
 function closeEchoDialog(){$("echoDialog").hidden=true;pendingEchoPost=null;}
