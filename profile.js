@@ -59,7 +59,7 @@ async function init(){
  const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
  const pubReplies=(replies.data||[]).filter(x=>{const p=first(x.reader_feed_posts);return p&&(p.visibility==="public"||user?.id===uid);}).map(x=>({id:x.id,kind:"Comment",text:x.body,created_at:x.created_at,community:"Reader conversation"}));
  const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- $("followersCount").textContent=counts.data?.[0]?.followers||0;$("followingCount").textContent=counts.data?.[0]?.following||0;const sc=first(subscriptionCounts.data)||{};$("subscribersCount").textContent=Number(sc.total_subscribers||0).toLocaleString();$("subscriberBreakdown").textContent=Number(sc.free_subscribers||0)+" free · "+Number(sc.paid_subscribers||0)+" paid";$("postsCount").textContent=pubPosts.length;$("postCountLabel").textContent=pubPosts.length+" posts";
+ $("followersCount").textContent=counts.data?.[0]?.followers||0;$("followingCount").textContent=counts.data?.[0]?.following||0;const sc=first(subscriptionCounts.data)||{};$("subscribersCount").textContent=Number(sc.total_subscribers||0).toLocaleString();$("postsCount").textContent=pubPosts.length;$("postCountLabel").textContent=pubPosts.length+" posts";
  $("profilePosts").innerHTML=contributions.length?contributions.map(x=>'<article class="profile-post"><div class="post-meta"><span class="post-kind">'+esc(x.kind)+'</span><span>'+esc(x.community||"Public conversation")+'</span><time>'+esc(date(x.created_at))+'</time></div><p>'+esc(x.text)+'</p></article>').join(""):'<div class="profile-empty-card"><span>✦</span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
  const a=first(activity.data)||{};
  const renderCollection=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,16).map(x=>'<div class="collection-row"><span>▤</span><strong>'+esc(journalNames[x.journal_id]||x.journal_id||"Reading entry")+'</strong><small>'+esc(date(x.created_at||x.last_read_at))+'</small></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
@@ -76,15 +76,28 @@ async function init(){
  const milestones=[];const journals=new Set((reading||[]).map(x=>x.journal_id));if(journals.size>=1)milestones.push("First reflection");if(journals.size>=5)milestones.push("Five journeys");if(contributions.length>=1)milestones.push("Community voice");if(contributions.length>=5)milestones.push("Conversation builder");
  $("readerMilestones").innerHTML=milestones.length?milestones.map(x=>'<span class="milestone-pill">✦ '+esc(x)+'</span>').join(""):'<p class="profile-empty">Milestones will appear as this reader participates.</p>';
  bindProfileActions(privacy);
+ if(user?.id&&user.id!==uid)db.rpc("track_reader_profile_view",{target_profile_id:uid}).then(r=>{if(r.error)console.warn("Profile view was not recorded:",r.error.message);}).catch(()=>{});
  if(user?.id===uid){$("insightsTab").hidden=false;await loadProfileInsights(pubPosts);}
 }
 async function loadProfileInsights(posts){
- const root=$("profileInsights");if(!root)return;const list=(posts||[]).slice(0,20);
- if(!list.length){root.innerHTML='<div class="profile-empty-card"><span>✦</span><h3>Your publishing story starts here</h3><p>When you publish posts in the Reading Room, impressions, unique viewers, referrals and link clicks will be collected here.</p></div>';return;}
- root.innerHTML='<p class="profile-empty">Gathering performance for your recent posts…</p>';
- const rows=await Promise.all(list.map(async post=>{const r=await db.rpc("get_reader_feed_post_analytics",{target_post_id:post.id});return{post,analytics:!r.error&&Array.isArray(r.data)?r.data[0]:null};}));
+ const root=$("profileInsights");if(!root)return;
+ const list=(posts||[]).slice(0,20);
+ root.innerHTML='<p class="profile-empty">Gathering your creator statistics…</p>';
+ const [profileResult,rows]=await Promise.all([
+  db.rpc("get_reader_profile_insights",{target_profile_id:uid}),
+  Promise.all(list.map(async post=>{const r=await db.rpc("get_reader_feed_post_analytics",{target_post_id:post.id});return{post,analytics:!r.error&&Array.isArray(r.data)?r.data[0]:null};}))
+ ]);
+ const profileStats=profileResult.error?{}:(profileResult.data||{});
  const totals=rows.reduce((a,x)=>{const v=x.analytics||{};a.impressions+=Number(v.total_impressions||0);a.viewers+=Number(v.unique_viewers||0);a.clicks+=Number(v.outbound_clicks||0);a.shares+=Number(v.shares||0);return a;},{impressions:0,viewers:0,clicks:0,shares:0});
- root.innerHTML='<div class="profile-insights-kpis"><article><span>Total impressions</span><strong>'+totals.impressions.toLocaleString()+'</strong></article><article><span>Reach · unique viewers</span><strong>'+totals.viewers.toLocaleString()+'</strong></article><article><span>Link clicks</span><strong>'+totals.clicks.toLocaleString()+'</strong></article><article><span>Shares</span><strong>'+totals.shares.toLocaleString()+'</strong></article></div><div class="profile-insights-table"><div class="profile-insights-table-head"><strong>Recent posts</strong><span>Last 20 published posts</span></div>'+rows.map(x=>{const a=x.analytics||{};return '<article class="profile-insight-row"><div><strong>'+esc(x.post.title||String(x.post.body||"").slice(0,76)||"Untitled post")+'</strong><small>'+esc(date(x.post.created_at))+'</small></div><span><b>'+Number(a.total_impressions||0).toLocaleString()+'</b><small>impressions</small></span><span><b>'+Number(a.unique_viewers||0).toLocaleString()+'</b><small>viewers</small></span><span><b>'+Number(a.outbound_clicks||0).toLocaleString()+'</b><small>clicks</small></span><span><b>'+Number(a.shares||0).toLocaleString()+'</b><small>shares</small></span></article>';}).join("")+'</div><p class="profile-insights-note">Impressions are counted when at least half of a post is visible for one second. Totals cover the 20 most recent posts. Referral information may be limited by privacy controls in other apps and browsers.</p>';
+ const viewerRows=Array.isArray(profileStats.recent_viewers)?profileStats.recent_viewers:[];
+ const subscriberRows=Array.isArray(profileStats.subscribers)?profileStats.subscribers:[];
+ const fmtDate=v=>v?new Date(v).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
+ const people=(items,kind)=>items.length?items.map(x=>{
+  const name=esc(x.display_name||"Reader"),avatar=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(name.slice(0,1).toUpperCase());
+  const meta=kind==="viewer"?'Viewed '+esc(fmtDate(x.last_viewed_at))+' · '+Number(x.views_30d||0)+' visits':'<span class="creator-tier">'+esc(x.tier||"free")+'</span> subscriber since '+esc(fmtDate(x.since));
+  return '<a class="creator-person-row" href="profile.html?id='+encodeURIComponent(x.id)+'"><span class="creator-person-avatar">'+avatar+'</span><span class="creator-person-copy"><strong>'+name+'</strong><small>'+meta+'</small></span><span aria-hidden="true">↗</span></a>';
+ }).join(""):'<p class="profile-empty">No '+(kind==="viewer"?"identified profile viewers":"active subscribers")+' to show yet.</p>';
+ root.innerHTML='<section class="creator-stats-block"><div class="creator-stats-heading"><div><span class="social-eyebrow">PROFILE PERFORMANCE</span><h3>Profile views</h3></div><span class="subtle-count">Last 30 days</span></div><div class="profile-insights-kpis"><article><span>Profile views</span><strong>'+Number(profileStats.profile_views_30d||0).toLocaleString()+'</strong></article><article><span>Identified viewers</span><strong>'+Number(profileStats.unique_viewers_30d||0).toLocaleString()+'</strong></article></div><p class="profile-insights-note">Only signed-in readers who have enabled profile-visit sharing appear by name. Readers who keep that setting off are not listed.</p><div class="creator-people-list">'+people(viewerRows,"viewer")+'</div></section><section class="creator-stats-block"><div class="creator-stats-heading"><div><span class="social-eyebrow">YOUR COMMUNITY</span><h3>Subscribers</h3></div><span class="subtle-count">'+(Number(profileStats.free_subscribers||0)+Number(profileStats.paid_subscribers||0)).toLocaleString()+' total</span></div><div class="profile-insights-kpis"><article><span>Free subscribers</span><strong>'+Number(profileStats.free_subscribers||0).toLocaleString()+'</strong></article><article><span>Paid subscribers</span><strong>'+Number(profileStats.paid_subscribers||0).toLocaleString()+'</strong></article></div><div class="creator-people-list">'+people(subscriberRows,"subscriber")+'</div><p class="profile-insights-note">Subscriber tiers and identities are private to you and the subscriber concerned. Paid checkout is not enabled.</p></section><section class="creator-stats-block"><div class="creator-stats-heading"><div><span class="social-eyebrow">PUBLISHING PERFORMANCE</span><h3>Post insights</h3></div><span class="subtle-count">Last 20 published posts</span></div><div class="profile-insights-kpis"><article><span>Total impressions</span><strong>'+totals.impressions.toLocaleString()+'</strong></article><article><span>Post reach · unique viewers</span><strong>'+totals.viewers.toLocaleString()+'</strong></article><article><span>Link clicks</span><strong>'+totals.clicks.toLocaleString()+'</strong></article><article><span>Shares</span><strong>'+totals.shares.toLocaleString()+'</strong></article></div><div class="profile-insights-table"><div class="profile-insights-table-head"><strong>Recent posts</strong><span>Last 20 published posts</span></div>'+rows.map(x=>{const a=x.analytics||{};return '<article class="profile-insight-row"><div><strong>'+esc(x.post.title||String(x.post.body||"").slice(0,76)||"Untitled post")+'</strong><small>'+esc(date(x.post.created_at))+'</small></div><span><b>'+Number(a.total_impressions||0).toLocaleString()+'</b><small>impressions</small></span><span><b>'+Number(a.unique_viewers||0).toLocaleString()+'</b><small>viewers</small></span><span><b>'+Number(a.outbound_clicks||0).toLocaleString()+'</b><small>clicks</small></span><span><b>'+Number(a.shares||0).toLocaleString()+'</b><small>shares</small></span></article>';}).join("")+'</div><p class="profile-insights-note">Impressions are counted when at least half of a post is visible for one second. Referral information may be limited by privacy controls in other apps and browsers.</p></section>';
 }
 async function openFollowList(direction){
   const title=direction==="followers"?"Followers":"Following";
@@ -103,25 +116,46 @@ async function openFollowList(direction){
 }
 async function bindProfileActions(privacy){
  const own=user?.id===uid;
- if(own){$("editProfileMenu").hidden=false;$("settingsMenu").hidden=false;}
- else{
-  $("reportProfileButton").hidden=false;$("blockProfileButton").hidden=false;
+ $("editProfileMenu").hidden=!own;
+ $("settingsMenu").hidden=!own;
+ $("subscribeButton").hidden=true;
+ if(own){
+  $("followButton").hidden=true;
+  $("messageRequestButton").hidden=true;
+ }else{
+  $("reportProfileButton").hidden=false;
+  $("blockProfileButton").hidden=false;
   if(user&&privacy.allow_message_requests!==false){$("messageRequestButton").hidden=false;$("messageRequestButton").onclick=requestMessage;}
- }
- if(!own){
-  $("subscribeButton").hidden=false;
-  if(user){const existing=await db.from("reader_creator_subscriptions").select("tier,status").eq("creator_id",uid).eq("subscriber_id",user.id).maybeSingle();let subscription=existing.data?.status==="active"?existing.data:null;const button=$("subscribeButton");const paint=()=>{button.textContent=subscription?(subscription.tier==="paid"?"Paid subscriber":"Subscribed · Free"):"Subscribe free";button.classList.toggle("is-subscribed",!!subscription);};paint();button.onclick=async()=>{if(subscription){if(subscription.tier==="paid"){feedback("Paid supporter access is managed through its payment terms.");return;}button.disabled=true;const r=await db.from("reader_creator_subscriptions").delete().eq("creator_id",uid).eq("subscriber_id",user.id).eq("tier","free");button.disabled=false;if(r.error){feedback(r.error.message);return;}subscription=null;paint();feedback("You have unsubscribed from this creator.");}else{button.disabled=true;const r=await db.from("reader_creator_subscriptions").insert({creator_id:uid,subscriber_id:user.id,tier:"free",status:"active"});button.disabled=false;if(r.error){feedback(r.error.message);return;}subscription={tier:"free",status:"active"};paint();feedback("You are now a free subscriber.");$("subscribersCount").textContent=String(Number($("subscribersCount").textContent||0)+1);const parts=$("subscriberBreakdown").textContent.match(/(\d+) free · (\d+) paid/);$("subscriberBreakdown").textContent=(Number(parts?.[1]||0)+1)+" free · "+Number(parts?.[2]||0)+" paid";}};}
-  else{$("subscribeButton").textContent="Sign in to subscribe";$("subscribeButton").onclick=()=>location.href="account.html";}
   $("followButton").hidden=false;
-  if(user){const f=await db.from("reader_follows").select("follower_id").eq("follower_id",user.id).eq("followed_id",uid).maybeSingle();following=!!f.data;$("followButton").textContent=following?"Following":"Follow";$("followButton").onclick=toggleFollow;}
-  else{$("followButton").textContent="Sign in to follow";$("followButton").onclick=()=>location.href="account.html";}
+  if(user){
+   const f=await db.from("reader_follows").select("follower_id").eq("follower_id",user.id).eq("followed_id",uid).maybeSingle();
+   following=!!f.data;
+   $("followButton").textContent=following?"Following":"Follow";
+   $("followButton").onclick=toggleFollow;
+  }else{
+   $("followButton").textContent="Sign in to follow";
+   $("followButton").onclick=()=>location.href="account.html";
+  }
  }
  $("shareProfileButton").onclick=shareProfile;
  $("reportProfileButton").onclick=reportProfile;
  $("blockProfileButton").onclick=blockProfile;
 }
 async function requestMessage(){if(!user){location.href="account.html";return;}const r=await db.rpc("request_reader_message",{target_user_id:uid,initial_message:null});if(r.error){feedback(r.error.message);return;}feedback("Message request sent. You can chat when this reader accepts.");$("messageRequestButton").disabled=true;$("messageRequestButton").textContent="Request sent";}
-async function toggleFollow(){if(!user){location.href="account.html";return;}const r=following?await db.from("reader_follows").delete().eq("follower_id",user.id).eq("followed_id",uid):await db.from("reader_follows").insert({follower_id:user.id,followed_id:uid});if(r.error){feedback(r.error.message);return;}following=!following;$("followButton").textContent=following?"Following":"Follow";$("followersCount").textContent=Math.max(0,Number($("followersCount").textContent)+(following?1:-1));}
+async function toggleFollow(){
+ if(!user){location.href="account.html";return;}
+ const button=$("followButton");if(button.disabled)return;
+ button.disabled=true;
+ try{
+  const result=await db.rpc("set_reader_follow",{target_user_id:uid,should_follow:!following});
+  if(result.error)throw result.error;
+  following=result.data===true;
+  button.textContent=following?"Following":"Follow";
+  $("followersCount").textContent=Math.max(0,Number($("followersCount").textContent)+(following?1:-1));
+  feedback(following?"You are now following this reader.":"You have unfollowed this reader.");
+ }catch(error){feedback(error.message||"Your follow setting could not be updated.");}
+ finally{button.disabled=false;}
+}
 async function shareProfile(){const url=location.href;try{if(navigator.share)await navigator.share({title:$("profileName").textContent,url});else{await navigator.clipboard.writeText(url);feedback("Profile link copied.");}}catch(e){if(e.name!=="AbortError")feedback("Could not share this profile.");}}
 async function reportProfile(){if(!user){location.href="account.html";return;}const reason=prompt("Why are you reporting this reader?");if(!reason||reason.trim().length<5)return;const r=await db.from("reader_safety_reports").insert({reporter_id:user.id,reported_user_id:uid,reason:reason.trim()});feedback(r.error?r.error.message:"Report sent to the Voiceoftaade moderation team.");}
 async function blockProfile(){if(!user){location.href="account.html";return;}if(!confirm("Block this reader? Their posts will be hidden from supported community feeds."))return;const r=await db.from("reader_blocks").insert({blocker_id:user.id,blocked_id:uid});feedback(r.error?r.error.message:"Reader blocked.");}
