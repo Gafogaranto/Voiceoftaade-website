@@ -36,7 +36,7 @@ async function init(){
  if(!feedOnly&&privacy.profile_visibility==="private"&&user?.id!==uid){$("profileName").textContent="This profile is private";feedback("This reader has chosen to keep their profile private.");return;}
  $("profileName").textContent=p.display_name||"Voiceoftaade reader";
  const usernameResult=await withTimeout(db.rpc("get_public_reader_usernames",{target_user_ids:[uid]}),"Reader username",5000).catch(()=>({data:null}));const usernameRow=first(usernameResult.data);p.username=usernameRow?.username||p.username||null;
- const handle=String(p.username||p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"");
+ const handle=String(p.username||p.display_name||"reader").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"");
  $("profileHandle").textContent="@"+(handle||"reader");
  $("profileBio").textContent=p.bio||"A reader in the Voiceoftaade community.";
  $("profileAvatar").innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"V").slice(0,1).toUpperCase());
