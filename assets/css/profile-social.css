@@ -113,3 +113,70 @@ body.reader-social-page{background:#f1f4f2!important;color:#1e3029!important}
 .follow-list-reader-copy small{color:#89968d;font-size:.68rem}
 .follow-list-arrow{margin-left:auto;color:#9a895e}
 @media(max-width:560px){.profile-name-line{gap:8px}.identity-copy h1 .founder-badge{font-size:.52rem;padding:5px 8px}.profile-stat-link,.profile-stat-static{padding:6px 8px;font-size:.63rem}}
+
+
+/* Voiceoftaade profile v2 — editorial identity meets creator dashboard */
+.reader-social-page{background:radial-gradient(ellipse at 12% 4%,#e4eee6 0,transparent 34%),#f4f6f2!important}
+.social-profile-shell{width:min(1180px,calc(100% - 34px));margin:30px auto 70px}
+.social-profile-card{border:1px solid #dfe8df;border-radius:24px;background:#fff;box-shadow:0 22px 70px #1a382710}
+.social-cover{height:clamp(190px,25vw,310px);border-radius:23px 23px 0 0;background-color:#143e34}
+.social-cover:after{background:linear-gradient(90deg,#082b23c9 0%,transparent 75%),linear-gradient(0deg,#0b302b48,transparent 55%)}
+.cover-caption{left:clamp(20px,4vw,42px);bottom:26px;font-size:.67rem;letter-spacing:.23em}
+.social-profile-identity{align-items:flex-end;gap:22px;padding:0 clamp(18px,3.2vw,38px) 26px}
+.social-avatar{flex-basis:150px;width:150px;height:150px;margin-top:-72px;border:7px solid #fff;background:linear-gradient(145deg,#0b5c4b,#c9a76a);box-shadow:0 14px 38px #173e3025}
+.identity-copy h1{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:-.045em}
+.identity-copy>p{font-size:.77rem}
+.identity-copy>p#profileHandle{color:#a18b5f;font-weight:750;letter-spacing:.025em}
+.identity-copy .social-bio{margin-top:10px;max-width:720px;color:#65746a;line-height:1.7}
+.social-stats{align-items:center;gap:9px;margin-top:17px}
+.profile-stat-link,.profile-stat-static{min-width:82px;padding:9px 12px;border:1px solid #e7ede6;border-radius:12px;background:#f9fbf8}
+.profile-stat-link{cursor:pointer;text-align:left}
+.profile-stat-link:hover{border-color:#b8ccb9;background:#f2f7f1}
+.profile-stat-link strong,.profile-stat-static strong{display:block;color:#234b3b;font-size:1rem}
+.profile-stat-link span,.profile-stat-static span{display:block;color:#7c8a7e;font-size:.64rem}
+.profile-stat-static small{display:block;margin-top:3px;color:#a18b5f;font-size:.55rem;white-space:nowrap}
+.social-profile-actions{gap:8px;align-self:flex-end}
+.profile-primary,.profile-secondary,.profile-menu-button{min-height:42px;border-radius:12px;font-size:.72rem;font-weight:800}
+.profile-primary{background:#164b3b;border-color:#164b3b;box-shadow:0 7px 18px #164b3b22}
+.profile-secondary{border:1px solid #dce7dc;background:#f8fbf7;color:#28513e}
+.profile-secondary.is-subscribed{background:#eef5ee;border-color:#bfd4c0}
+.profile-menu-button{width:42px;padding:0;border:1px solid #e3eae3;background:#fff;color:#496b56}
+.profile-feedback{padding:0 28px;color:#668071;font-size:.72rem}
+.social-profile-tabs{display:flex;gap:7px;overflow:auto;padding:12px clamp(14px,3vw,34px);border-top:1px solid #edf1ec}
+.social-profile-tabs button{flex:0 0 auto;padding:10px 15px;border:0;border-radius:10px;background:transparent;color:#77857b;font-size:.71rem;font-weight:750}
+.social-profile-tabs button.active{background:#eaf2e9;color:#214d3a}
+.social-profile-content{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px}
+.social-tab-panel{padding:clamp(17px,3vw,28px);border:1px solid #e1e9e1;border-radius:20px;background:#fff;box-shadow:0 12px 34px #1d392b08}
+.social-panel-heading{align-items:end;margin-bottom:20px}
+.social-panel-heading h2{margin:5px 0 0;color:#1e3d30;font:600 clamp(1.35rem,2.5vw,1.8rem) "Playfair Display",Georgia,serif}
+.social-eyebrow{color:#a18b5f;letter-spacing:.17em}
+.profile-posts{display:grid;gap:12px}
+.profile-post{padding:17px 18px;border:1px solid #e9eee8;border-radius:15px;background:#fcfdfb}
+.profile-post .post-meta{gap:9px;color:#829086;font-size:.65rem}
+.profile-post p{color:#344a3d;font-size:.83rem;line-height:1.75;white-space:pre-wrap}
+.about-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.about-card,.book-collection-card,.activity-card{border:1px solid #e7ede6;border-radius:15px;background:#fbfcfa}
+.about-card{padding:17px}
+.about-card>span{color:#a18b5f;font-size:.61rem;font-weight:850;letter-spacing:.13em}
+.about-card p{color:#344a3d;font-size:.8rem;line-height:1.65;overflow-wrap:anywhere}
+.book-collection-grid{gap:13px}
+.book-collection-card{padding:18px}
+.book-collection-card h3,.activity-card h3{color:#254637;font-size:.85rem}
+.collection-row{border-bottom:1px solid #edf1ec}
+.milestone-pill{border:1px solid #dce9db;border-radius:999px;background:#f3f8f2;color:#315f4e}
+.profile-insights-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-insights-kpis article{display:grid;gap:7px;padding:16px;border:1px solid #e3ebe2;border-radius:14px;background:linear-gradient(145deg,#fbfdf9,#f2f7f1)}
+.profile-insights-kpis span{color:#7a887d;font-size:.65rem}
+.profile-insights-kpis strong{color:#204b38;font-size:1.55rem;letter-spacing:-.05em}
+.profile-insights-table{margin-top:18px;overflow:hidden;border:1px solid #e7ece5;border-radius:15px}
+.profile-insights-table-head{display:flex;justify-content:space-between;gap:12px;padding:15px 17px;background:#f5f8f3;color:#244735}
+.profile-insights-table-head span{color:#829087;font-size:.65rem}
+.profile-insight-row{display:grid;grid-template-columns:minmax(160px,1.7fr) repeat(4,minmax(65px,.55fr));align-items:center;gap:10px;padding:13px 16px;border-top:1px solid #edf1ec}
+.profile-insight-row>div{display:grid;gap:4px;min-width:0}
+.profile-insight-row>div strong{overflow:hidden;color:#30483a;font-size:.72rem;text-overflow:ellipsis;white-space:nowrap}
+.profile-insight-row small{color:#8a968c;font-size:.59rem}
+.profile-insight-row>span{display:grid;gap:3px}
+.profile-insight-row b{color:#315f4e;font-size:.78rem}
+.profile-insights-note{margin:14px 0 0;color:#829087;font-size:.65rem;line-height:1.65}
+@media(max-width:850px){.social-profile-identity{flex-wrap:wrap;align-items:center}.social-profile-actions{margin-left:auto}.identity-copy{flex-basis:calc(100% - 175px)}.profile-insights-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.social-profile-shell{width:calc(100% - 20px);margin:14px auto 42px}.social-profile-card{border-radius:17px}.social-cover{height:180px;border-radius:16px 16px 0 0}.social-profile-identity{gap:12px;padding:0 14px 17px}.social-avatar{flex-basis:104px;width:104px;height:104px;margin-top:-48px;border-width:5px}.identity-copy{flex-basis:calc(100% - 120px)}.identity-copy h1{font-size:1.32rem}.identity-copy .social-bio{font-size:.74rem}.social-profile-actions{width:100%;margin:0;justify-content:flex-start}.profile-primary,.profile-secondary{flex:1;padding:0 10px}.social-stats{gap:6px}.profile-stat-link,.profile-stat-static{min-width:0;padding:8px}.profile-stat-link strong,.profile-stat-static strong{font-size:.85rem}.profile-stat-link span,.profile-stat-static span{font-size:.57rem}.profile-stat-static small{font-size:.49rem}.social-profile-tabs{padding:10px;gap:3px}.social-profile-tabs button{padding:9px 11px;font-size:.64rem}.social-tab-panel{padding:15px 13px;border-radius:15px}.about-grid{grid-template-columns:1fr}.profile-insights-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-insight-row{grid-template-columns:minmax(110px,1fr) repeat(2,minmax(54px,.45fr));gap:8px;padding:11px 10px}.profile-insight-row>span:nth-last-child(-n+2){display:none}.profile-insights-table-head{align-items:start;flex-direction:column;gap:4px}}
