@@ -129,3 +129,110 @@ body.reading-modal-open{overflow:hidden}
 .library-book.book-opening{transform:perspective(700px) rotateY(-62deg) scale(1.055);filter:brightness(1.14);box-shadow:15px 10px 22px #0007;transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .32s ease,box-shadow .32s ease;}
 .library-book.book-opening::after{content:"";position:absolute;top:4px;bottom:4px;right:-7px;width:7px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(to bottom,#fffdf5 0 3px,#ded4c0 3px 4px);box-shadow:2px 0 3px #0003;transform:translateZ(-2px);pointer-events:none;}
 @media(prefers-reduced-motion:reduce){.library-book.book-opening{transition:none!important;transform:none!important;}}
+
+
+/* Book detail overlay: present the complete jacket as one composed object.
+   Keep the back, spine and front aligned before the reader opens the book. */
+.bookshelf-page .book-detail-panel:not([hidden]){
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:16px!important;
+  padding:clamp(14px,2.5vw,26px)!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-art.book-jacket-preview{
+  grid-column:1/-1!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) clamp(20px,4.8vw,34px) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:0!important;
+  width:min(100%,650px)!important;
+  min-width:0!important;
+  max-width:650px!important;
+  height:auto!important;
+  aspect-ratio:2.15/1!important;
+  margin:0 auto!important;
+  overflow:hidden!important;
+  filter:drop-shadow(0 10px 18px #21180e44)!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back,
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:auto!important;
+  height:100%!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine{
+  display:flex!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-photo{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy{
+  grid-column:1/-1!important;
+  min-width:0!important;
+  width:100%!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy h2{
+  margin-right:36px!important;
+  overflow-wrap:break-word!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-detail-close{
+  z-index:5!important;
+}
+@media(max-width:640px){
+ .bookshelf-page .book-detail-panel:not([hidden]){
+   width:calc(100vw - 20px)!important;
+   max-height:88dvh!important;
+   overflow-x:hidden!important;
+   overflow-y:auto!important;
+   padding:12px!important;
+   gap:12px!important;
+ }
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-layout{
+   width:100%!important;
+   aspect-ratio:2.05/1!important;
+   grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)!important;
+ }
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back{padding:5px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back .jacket-brand img,
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front .jacket-brand img{width:12px!important;height:12px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back .jacket-publisher-name,
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front .jacket-publisher-name{font-size:4.7px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back h3{font-size:8px!important;line-height:1.08!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back>p:not(.jacket-eyebrow){font-size:5.5px!important;line-height:1.25!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front h3{font-size:10px!important;left:6px!important;right:6px!important;bottom:25px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .jacket-front-footer{font-size:4px!important;left:5px!important;right:5px!important;bottom:5px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .jacket-front-footer strong{font-size:5px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .spine-brand{font-size:5px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .spine-publisher{font-size:4px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine strong{font-size:5px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine em{font-size:4px!important}
+}
