@@ -20,7 +20,7 @@
     document.getElementById('detailBookDescription').textContent=book.description;
     document.getElementById('detailBookNote').textContent=book.note;
     const art=document.getElementById('detailBookArt');art.replaceChildren();
-    const star=document.createElement('span');star.textContent='✳';
+    const star=document.createElement('span');star.textContent='BOOK';
     const title=document.createElement('strong');title.textContent=book.artTitle;
     const small=document.createElement('small');small.textContent=book.artSmall;
     art.append(star,title,small);
