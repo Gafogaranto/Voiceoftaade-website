@@ -14,12 +14,21 @@ $("followingLink").addEventListener("click",()=>openFollowList("following"));
 $("closeFollowList").addEventListener("click",()=>followDialog.close());
 followDialog.addEventListener("click",e=>{if(e.target===followDialog)followDialog.close();});
 document.addEventListener("click",e=>{if(!e.target.closest(".profile-menu-wrap")){$("profileMenu").hidden=true;$("profileMenuButton").setAttribute("aria-expanded","false");}});
+const signOutProfileButton=$("signOutProfileButton");
+if(signOutProfileButton)signOutProfileButton.addEventListener("click",async()=>{
+ if(!db)return;
+ signOutProfileButton.disabled=true;signOutProfileButton.textContent="Signing out…";
+ const result=await db.auth.signOut({scope:"local"});
+ if(result.error){signOutProfileButton.disabled=false;signOutProfileButton.textContent="Sign out";feedback("Sign out could not be completed. Please try again.");return;}
+ location.href="account.html";
+});
 async function init(){
  $("year").textContent=new Date().getFullYear();
  if(!db){$("profileName").textContent="Reader profile unavailable";return;}
  const session=await withTimeout(db.auth.getSession(),"Reader sign-in check",8000).catch(()=>({data:{session:null}}));user=session.data?.session?.user||null;
  if(!uid)uid=user?.id||null;
  if(!uid){$("profileName").textContent="Sign in to view your reader profile";feedback("Sign in to open your profile, or use a reader profile link.");return;}
+ if(user?.id===uid&&signOutProfileButton)signOutProfileButton.hidden=false;
  if(user?.id===uid){const completion=await withTimeout(db.from("profiles").select("profile_completed").eq("id",uid).maybeSingle(),"Reader onboarding check",6000).catch(()=>({data:null,error:true}));if(!completion.error&&completion.data?.profile_completed!==true){location.replace("profile-settings.html?onboarding=1");return;}}
  const [pr,visibility]=await withTimeout(Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]),"Reader profile",12000);
  let base=first(pr.data),feedOnly=false,privacy=first(visibility.data)||{};
@@ -60,7 +69,7 @@ async function init(){
  const pubReplies=(replies.data||[]).filter(x=>{const p=first(x.reader_feed_posts);return p&&(p.visibility==="public"||user?.id===uid);}).map(x=>({id:x.id,kind:"Comment",text:x.body,created_at:x.created_at,community:"Reader conversation"}));
  const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  $("followersCount").textContent=counts.data?.[0]?.followers||0;$("followingCount").textContent=counts.data?.[0]?.following||0;const sc=first(subscriptionCounts.data)||{};$("subscribersCount").textContent=Number(sc.total_subscribers||0).toLocaleString();$("postsCount").textContent=pubPosts.length;$("postCountLabel").textContent=pubPosts.length+" posts";
- $("profilePosts").innerHTML=contributions.length?contributions.map(x=>'<article class="profile-post"><div class="post-meta"><span class="post-kind">'+esc(x.kind)+'</span><span>'+esc(x.community||"Public conversation")+'</span><time>'+esc(date(x.created_at))+'</time></div><p>'+esc(x.text)+'</p></article>').join(""):'<div class="profile-empty-card"><span>✦</span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
+ $("profilePosts").innerHTML=contributions.length?contributions.map(x=>'<article class="profile-post"><div class="post-meta"><span class="post-kind">'+esc(x.kind)+'</span><span>'+esc(x.community||"Public conversation")+'</span><time>'+esc(date(x.created_at))+'</time></div><p>'+esc(x.text)+'</p></article>').join(""):'<div class="profile-empty-card"><span></span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
  const a=first(activity.data)||{};
  const renderCollection=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,16).map(x=>'<div class="collection-row"><span>▤</span><strong>'+esc(journalNames[x.journal_id]||x.journal_id||"Reading entry")+'</strong><small>'+esc(date(x.created_at||x.last_read_at))+'</small></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
  renderCollection("publicFavourites",privacy.favourites_visibility==="private"&&user?.id!==uid?null:a.favourites);
@@ -74,7 +83,7 @@ async function init(){
  const reading=privacy.reading_activity_visibility==="private"&&user?.id!==uid?null:a.reading_activity;
  renderCollection("publicReadingActivity",Array.isArray(reading)?reading.map(x=>({...x,created_at:x.last_read_at, journal_id:x.journal_id+" · "+Math.round(Number(x.progress_percent)||0)+"% read"})):null);
  const milestones=[];const journals=new Set((reading||[]).map(x=>x.journal_id));if(journals.size>=1)milestones.push("First reflection");if(journals.size>=5)milestones.push("Five journeys");if(contributions.length>=1)milestones.push("Community voice");if(contributions.length>=5)milestones.push("Conversation builder");
- $("readerMilestones").innerHTML=milestones.length?milestones.map(x=>'<span class="milestone-pill">✦ '+esc(x)+'</span>').join(""):'<p class="profile-empty">Milestones will appear as this reader participates.</p>';
+ $("readerMilestones").innerHTML=milestones.length?milestones.map(x=>'<span class="milestone-pill"> '+esc(x)+'</span>').join(""):'<p class="profile-empty">Milestones will appear as this reader participates.</p>';
  bindProfileActions(privacy);
  if(user?.id&&user.id!==uid)db.rpc("track_reader_profile_view",{target_profile_id:uid}).then(r=>{if(r.error)console.warn("Profile view was not recorded:",r.error.message);}).catch(()=>{});
  if(user?.id===uid){$("insightsTab").hidden=false;await loadProfileInsights(pubPosts);}
