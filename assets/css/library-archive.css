@@ -94,3 +94,23 @@ body.bookshelf-page{background:#e9e0cf;color:var(--archive-ink)}
 .bookshelf-page .free-shelf-scroll .library-book{scroll-snap-align:start}
 @media(max-width:760px){.bookshelf-page .free-shelf-scroll{margin:0 -2px}.bookshelf-page .free-shelf-scroll .free-board{width:680px;min-width:680px;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;padding:17px 12px 23px}.bookshelf-page .free-shelf-scroll .library-book{max-width:74px}.bookshelf-page .premium-board .library-book{max-width:112px}.bookshelf-page .book-jacket-layout{aspect-ratio:2.05/1}.bookshelf-page .book-jacket-back{padding:7px}.bookshelf-page .book-jacket-front h3{font-size:12px;bottom:35px}.bookshelf-page .book-jacket-spine{padding:6px 2px}.bookshelf-page .book-jacket-spine img{width:17px;height:17px}}
 @media(max-width:390px){.bookshelf-page .free-shelf-scroll .free-board{min-width:640px;width:640px;gap:12px}.bookshelf-page .free-shelf-scroll .library-book{max-width:68px}.bookshelf-page .premium-board .library-book{max-width:102px}}
+
+/* Publisher imprint: keep the complete name on one clean line. */
+.bookshelf-page .book-volume-brand{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;left:5px!important;right:4px!important;top:6px!important;white-space:nowrap!important;overflow:visible!important}
+.bookshelf-page .book-volume-brand img{flex:0 0 auto!important;width:13px!important;height:13px!important}
+.bookshelf-page .book-volume-brand>span{display:block!important;min-width:0!important;white-space:nowrap!important}
+.bookshelf-page .book-volume-brand .jacket-publisher-name{display:block!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font:700 5.1px/1.1 "DM Sans",sans-serif!important;letter-spacing:-.015em!important;color:#fff9ed!important;text-transform:uppercase!important}
+.bookshelf-page .book-volume-title{font:700 clamp(9px,1vw,12px)/1.08 "Playfair Display",Georgia,serif!important;letter-spacing:.015em!important;text-transform:none!important;text-wrap:balance!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;color:#fff0cc!important}
+.bookshelf-page .book-volume-author{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:6px!important;letter-spacing:.025em!important}
+.bookshelf-page .jacket-brand{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;min-width:0!important;white-space:nowrap!important}
+.bookshelf-page .jacket-brand img{flex:0 0 auto!important;width:15px!important;height:15px!important}
+.bookshelf-page .jacket-brand .jacket-publisher-name{display:block!important;min-width:0!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font:700 6.2px/1 "DM Sans",sans-serif!important;letter-spacing:-.01em!important;text-transform:uppercase!important}
+.bookshelf-page .jacket-front-brand{top:8px!important;left:8px!important;right:5px!important;white-space:nowrap!important}
+.bookshelf-page .book-jacket-front h3{font:700 clamp(13px,1.7vw,20px)/1.05 "Playfair Display",Georgia,serif!important;letter-spacing:-.015em!important;color:#f5d99e!important;text-shadow:0 2px 9px #000e!important;text-wrap:balance!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}
+.bookshelf-page .book-jacket-back h3{font:700 clamp(10px,1.1vw,14px)/1.1 "Playfair Display",Georgia,serif!important;color:#79502a!important;letter-spacing:-.015em!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}
+.bookshelf-page .book-jacket-back>p:not(.jacket-eyebrow){font-size:8px!important;line-height:1.35!important}
+.bookshelf-page .book-jacket-spine .spine-brand,.bookshelf-page .book-jacket-spine .spine-publisher,.bookshelf-page .book-jacket-spine strong,.bookshelf-page .book-jacket-spine em{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+.bookshelf-page .book-jacket-spine .spine-brand{font-size:6px!important;letter-spacing:.04em!important}
+.bookshelf-page .book-jacket-spine .spine-publisher{font-size:5px!important;letter-spacing:.08em!important}
+.bookshelf-page .book-jacket-spine strong{font-size:6px!important}
+.bookshelf-page .book-jacket-spine em{font-size:5px!important;letter-spacing:0!important}

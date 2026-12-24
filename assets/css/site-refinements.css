@@ -51,3 +51,48 @@
  .reader-content{font-size:14.5px!important}
  .book-jacket-back>p:not(.jacket-eyebrow){font-size:6px!important}
 }
+
+/* Deliberately compact mobile reading layout. Desktop remains unchanged. */
+@media(max-width:760px){
+ body.bookshelf-page{font-size:13px!important}
+ body.bookshelf-page main,body.bookshelf-page .shelf-hero,body.bookshelf-page .physical-library,body.bookshelf-page .free-reading-category,body.bookshelf-page .shelf-endnote{font-size:13px!important}
+ body.bookshelf-page h1{font-size:clamp(1.45rem,5.7vw,1.85rem)!important;line-height:1.12!important}
+ body.bookshelf-page h2{font-size:clamp(1.12rem,4.7vw,1.42rem)!important;line-height:1.2!important}
+ body.bookshelf-page h3{font-size:clamp(.9rem,3.8vw,1.08rem)!important;line-height:1.22!important}
+ body.bookshelf-page p,body.bookshelf-page li,body.bookshelf-page label,body.bookshelf-page .eyebrow,body.bookshelf-page .shelf-stats,body.bookshelf-page .cabinet-heading,body.bookshelf-page .free-cabinet-heading{font-size:.78rem!important;line-height:1.48!important}
+ body.bookshelf-page .shelf-hero{padding:20px 13px 18px!important}
+ body.bookshelf-page .shelf-hero h1{font-size:1.55rem!important}
+ body.bookshelf-page .physical-library{padding:8px!important;margin:0 5px 22px!important}
+ body.bookshelf-page .premium-cabinet,body.bookshelf-page .free-cabinet{padding:9px!important}
+ body.bookshelf-page .cabinet-heading p,body.bookshelf-page .free-cabinet-heading p,body.bookshelf-page .shelf-instruction{font-size:.72rem!important;line-height:1.4!important}
+ body.bookshelf-page .free-reading-category{margin:20px 5px 0!important;padding:10px!important}
+ body.bookshelf-page .free-reading-category-heading p{font-size:.74rem!important}
+ body.bookshelf-page .reading-summary-card{padding:10px!important;border-radius:10px!important}
+ body.bookshelf-page .reading-summary-card h3{font-size:.92rem!important;line-height:1.2!important}
+ body.bookshelf-page .reading-summary-card p{font-size:.74rem!important;line-height:1.42!important}
+ body.bookshelf-page .reading-summary-card .button,body.bookshelf-page .read-full-manuscript{min-height:32px!important;padding:7px 9px!important;font-size:.7rem!important}
+ body.bookshelf-page .detail-book-copy h2{font-size:1.12rem!important}
+ body.bookshelf-page .detail-book-copy p,body.bookshelf-page .detail-note{font-size:.74rem!important;line-height:1.45!important}
+ body.bookshelf-page .detail-actions .button{font-size:.73rem!important;padding:8px 10px!important}
+ body.bookshelf-page .reader-panel{padding:12px!important}
+ body.bookshelf-page .reader-topline h2{font-size:1.2rem!important}
+ body.bookshelf-page .reader-page{padding:16px 12px!important}
+ body.bookshelf-page .reader-page #readerPageText{font-size:14px!important;line-height:1.65!important}
+ body.bookshelf-page .reader-page h3{font-size:1.05rem!important}
+ body.bookshelf-page .reader-controls button,body.bookshelf-page .reader-pagination button{font-size:.7rem!important;padding:7px 9px!important}
+}
+@media(max-width:420px){
+ body.bookshelf-page{font-size:12px!important}
+ body.bookshelf-page h1{font-size:1.38rem!important}
+ body.bookshelf-page h2{font-size:1.04rem!important}
+ body.bookshelf-page p,body.bookshelf-page li{font-size:.72rem!important}
+ body.bookshelf-page .reader-page #readerPageText{font-size:13.5px!important}
+ body.bookshelf-page .book-jacket-layout{aspect-ratio:1.9/1!important}
+ body.bookshelf-page .book-jacket-back{padding:5px!important}
+ body.bookshelf-page .book-jacket-back>p:not(.jacket-eyebrow){font-size:6px!important;line-height:1.25!important}
+ body.bookshelf-page .book-jacket-front h3{font-size:11px!important;left:7px!important;right:7px!important;bottom:28px!important}
+ body.bookshelf-page .jacket-front-footer{left:7px!important;right:7px!important;bottom:7px!important;font-size:5px!important}
+ body.bookshelf-page .jacket-front-footer strong{font-size:6px!important}
+ body.bookshelf-page .jacket-brand .jacket-publisher-name{font-size:5.2px!important}
+ body.bookshelf-page .jacket-brand img{width:12px!important;height:12px!important}
+}
