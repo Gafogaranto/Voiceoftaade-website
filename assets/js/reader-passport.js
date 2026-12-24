@@ -104,8 +104,8 @@
 
     const earned = [];
     if (journalCount !== null) {
-      if (journalCount >= 1) earned.push({ icon: "✦", name: "First Reflection", detail: "Opened your first journal entry" });
-      if (journalCount >= 5) earned.push({ icon: "✧", name: "Five Journeys", detail: "Explored five different journal entries" });
+      if (journalCount >= 1) earned.push({ icon: "✓", name: "First Reflection", detail: "Opened your first journal entry" });
+      if (journalCount >= 5) earned.push({ icon: "✓", name: "Five Journeys", detail: "Explored five different journal entries" });
       if (journalCount >= 10) earned.push({ icon: "❖", name: "Journal Explorer", detail: "Explored ten different journal entries" });
     }
     if (collectionCount !== null && collectionCount >= 3) {
