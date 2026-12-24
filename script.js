@@ -151,7 +151,7 @@ function drawWisdomCard() {
   ctx.beginPath(); ctx.arc(540, 665, 330, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = "#d9ad4f"; ctx.lineWidth = 3; ctx.strokeRect(54, 54, 972, 1242);
   ctx.strokeStyle = "rgba(217,173,79,.55)"; ctx.lineWidth = 1; ctx.strokeRect(72, 72, 936, 1206);
-  ctx.textAlign = "center"; ctx.fillStyle = "#d9ad4f"; ctx.font = "54px Georgia"; ctx.fillText("✳", 540, 160);
+  ctx.textAlign = "center"; ctx.fillStyle = "#d9ad4f"; ctx.font = "54px Georgia"; ctx.fillText("", 540, 160);
   ctx.fillStyle = "#f7eed9"; ctx.font = "bold 35px Arial"; ctx.fillText("VOICEOFTAADE", 540, 218);
   ctx.fillStyle = "#d9ad4f"; ctx.font = "20px Arial"; ctx.fillText("PUBLICATIONS", 540, 256);
   ctx.fillStyle = "#d9ad4f"; ctx.font = "bold 22px Arial"; ctx.fillText("DAILY WISDOM", 540, 380);
@@ -389,7 +389,7 @@ function createJournalShareBlob() {
   ctx.fillStyle=grad;ctx.fillRect(38,38,1004,1274);
   ctx.strokeStyle="#b58a3a";ctx.lineWidth=3;ctx.strokeRect(58,58,964,1234);
   ctx.strokeStyle="rgba(181,138,58,.35)";ctx.lineWidth=1;ctx.strokeRect(76,76,928,1198);
-  ctx.textAlign="center";ctx.fillStyle="#b58a3a";ctx.font="28px Georgia";ctx.fillText("✦",540,145);
+  ctx.textAlign="center";ctx.fillStyle="#b58a3a";ctx.font="28px Georgia";ctx.fillText("",540,145);
   ctx.fillStyle="#07172b";ctx.font="bold 34px Arial";ctx.fillText("VOICEOFTAADE",540,205);
   ctx.fillStyle="#8e6b2d";ctx.font="18px Arial";ctx.fillText("PUBLICATIONS  ·  DAILY JOURNAL",540,242);
   ctx.fillStyle="#8e6b2d";ctx.font="bold 19px Arial";ctx.fillText((article.category||"REFLECTION").toUpperCase(),540,325);

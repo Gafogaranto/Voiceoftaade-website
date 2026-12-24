@@ -64,7 +64,7 @@
   letter-spacing: .18em;
 }
 .vt-home-v3 .vt-reading-stage-copy .eyebrow::before {
-  content: "✦";
+  content: ""; display: none;
   color: #e8c47e;
   font-size: .9rem;
 }
@@ -457,3 +457,12 @@
     transition: none !important;
   }
 }
+
+/* SDG numbers belong to the photograph, not the text column. */
+.vt-home-v3 .vt-sdg-card{grid-template-columns:104px minmax(0,1fr)}
+.vt-home-v3 .vt-sdg-media{position:relative;grid-column:1;grid-row:1;width:104px;height:104px;min-width:0;overflow:hidden;border-radius:11px}
+.vt-home-v3 .vt-sdg-media .vt-sdg-visual{position:absolute;inset:0;width:100%;height:100%;min-height:0;border-radius:inherit}
+.vt-home-v3 .vt-sdg-media .vt-sdg-number{position:absolute;top:8px;left:8px;z-index:3;width:32px;height:32px;font-size:.82rem}
+.vt-home-v3 .vt-sdg-card-content{grid-column:2;grid-row:1;min-width:0}
+@media(max-width:620px){.vt-home-v3 .vt-sdg-card{grid-template-columns:78px minmax(0,1fr)}.vt-home-v3 .vt-sdg-media{width:78px;height:88px}.vt-home-v3 .vt-sdg-media .vt-sdg-number{top:6px;left:6px;width:28px;height:28px;font-size:.72rem}}
+@media(max-width:380px){.vt-home-v3 .vt-sdg-card{grid-template-columns:66px minmax(0,1fr)}.vt-home-v3 .vt-sdg-media{width:66px;height:82px}}

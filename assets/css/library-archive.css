@@ -48,3 +48,49 @@ body.bookshelf-page{background:#e9e0cf;color:var(--archive-ink)}
 @media(max-width:900px){.bookshelf-page .free-board{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:640px){.bookshelf-page .physical-library{margin:0 10px 38px;padding:10px;border-width:6px}.bookshelf-page .premium-cabinet,.bookshelf-page .free-cabinet{padding:13px}.bookshelf-page .glass-door{padding:14px 8px 20px}.bookshelf-page .premium-board{grid-template-columns:repeat(2,minmax(0,114px));gap:18px}.bookshelf-page .free-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:20px 10px 25px}.bookshelf-page .library-book{max-width:104px}.bookshelf-page .book-jacket-wrap{max-height:210px}.bookshelf-page .cabinet-heading,.bookshelf-page .free-cabinet-heading{display:flex;flex-direction:column;align-items:stretch}.bookshelf-page .shelf-search{width:100%}}
 @media(prefers-reduced-motion:reduce){.library-entry,.library-entry-card img,.library-entry-progress span,.bookshelf-page .library-book{animation:none!important;transition:none!important}.bookshelf-page .library-book:hover{transform:none}}
+
+/* Photographic jackets on compact, swipeable shelves. */
+.bookshelf-page .library-book{aspect-ratio:2/3;max-width:118px;overflow:visible;border-radius:4px;background:transparent!important;box-shadow:0 9px 16px #120b0780}
+.bookshelf-page .book-volume{inset:0;display:block;overflow:hidden;border-radius:4px;isolation:isolate}
+.bookshelf-page .book-volume-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:4px}
+.bookshelf-page .book-volume-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,16,.08),rgba(4,18,16,.08) 34%,rgba(4,18,16,.84));pointer-events:none}
+.bookshelf-page .book-volume-brand{position:absolute;top:8px;left:7px;right:7px;display:flex;align-items:center;gap:5px;color:#fff7e9;text-shadow:0 1px 5px #0009}
+.bookshelf-page .book-volume-brand img{width:19px;height:19px;object-fit:contain;filter:drop-shadow(0 1px 3px #0008)}
+.bookshelf-page .book-volume-brand strong{display:block;font:700 7px/1.1 "DM Sans",sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.bookshelf-page .book-volume-brand small{display:block;margin-top:2px;font:600 6px/1 "DM Sans",sans-serif;letter-spacing:.19em;text-transform:uppercase}
+.bookshelf-page .book-volume-title{position:absolute;left:8px;right:8px;bottom:35px;color:#fff9ed;text-align:left;font:700 clamp(10px,1vw,13px)/1.14 "Playfair Display",Georgia,serif;text-shadow:0 2px 5px #000b;overflow-wrap:anywhere}
+.bookshelf-page .book-volume-author{position:absolute;left:8px;right:8px;bottom:11px;color:#f8e3b9;font:600 7px/1.1 "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 4px #000c}
+.bookshelf-page .library-book::before,.bookshelf-page .library-book::after{display:none}
+.bookshelf-page .book-jacket-preview{max-width:100%;width:100%;background:transparent!important;box-shadow:none!important;padding:6px}
+.bookshelf-page .book-jacket-layout{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:stretch;gap:0;width:min(100%,650px);margin:0 auto;aspect-ratio:2.15/1;filter:drop-shadow(0 12px 18px #21180e55)}
+.bookshelf-page .book-jacket-back,.bookshelf-page .book-jacket-front{position:relative;min-width:0;overflow:hidden;aspect-ratio:2/3}
+.bookshelf-page .book-jacket-back{display:flex;flex-direction:column;padding:clamp(9px,1.5vw,18px);background:linear-gradient(145deg,#f5efdf,#d8c9aa);color:#2d332d;border:1px solid #b5a17a}
+.bookshelf-page .jacket-brand{display:flex;align-items:center;gap:5px;color:#2b3c35}
+.bookshelf-page .jacket-brand img{width:24px;height:24px;object-fit:contain}
+.bookshelf-page .jacket-brand strong{display:block;font:700 8px/1.05 "DM Sans",sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.bookshelf-page .jacket-brand small{display:block;margin-top:2px;font:600 6px/1 "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.bookshelf-page .jacket-eyebrow{margin:clamp(8px,1.3vw,15px) 0 5px;color:#876538;font:700 7px/1.2 "DM Sans",sans-serif;letter-spacing:.16em}
+.bookshelf-page .book-jacket-back h3{margin:0 0 6px;color:#27372f;font:700 clamp(9px,1.25vw,15px)/1.15 "Playfair Display",Georgia,serif}
+.bookshelf-page .book-jacket-back>p:not(.jacket-eyebrow){margin:0;color:#455047;font:400 clamp(7px,.9vw,10px)/1.45 "DM Sans",sans-serif;overflow:hidden}
+.bookshelf-page .jacket-back-footer{display:flex;flex-direction:column;gap:3px;margin-top:auto;padding-top:5px;border-top:1px solid #b8a780;color:#5c553e;font:600 6px/1.2 "DM Sans",sans-serif}
+.bookshelf-page .jacket-back-footer strong{font-size:7px;letter-spacing:.08em;text-transform:uppercase}
+.bookshelf-page .book-jacket-spine{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;padding:10px 3px;background:linear-gradient(90deg,#253c35,#142920 45%,#30483c);color:#f4dfb7;box-shadow:inset 2px 0 4px #0005,inset -2px 0 4px #fff2}
+.bookshelf-page .book-jacket-spine img{width:22px;height:22px;object-fit:contain}
+.bookshelf-page .spine-brand{writing-mode:vertical-rl;transform:rotate(180deg);font:700 8px/1 "DM Sans",sans-serif;letter-spacing:.12em}
+.bookshelf-page .spine-publisher{writing-mode:vertical-rl;transform:rotate(180deg);font:600 6px/1 "DM Sans",sans-serif;letter-spacing:.2em}
+.bookshelf-page .book-jacket-spine strong{writing-mode:vertical-rl;max-height:42%;overflow:hidden;font:700 7px/1.1 "Playfair Display",Georgia,serif;text-align:center}
+.bookshelf-page .book-jacket-spine em{writing-mode:vertical-rl;margin-top:auto;font:600 6px/1 "DM Sans",sans-serif;font-style:normal;letter-spacing:.08em}
+.bookshelf-page .book-jacket-front .jacket-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.bookshelf-page .jacket-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,15,.45),rgba(6,16,15,.06) 30%,rgba(6,16,15,.82))}
+.bookshelf-page .jacket-front-brand{position:absolute;top:11px;left:11px;right:8px}
+.bookshelf-page .jacket-front-brand .jacket-brand{color:#fff7e6;text-shadow:0 1px 5px #000b}
+.bookshelf-page .jacket-front-brand .jacket-brand img{width:25px;height:25px;filter:drop-shadow(0 1px 3px #0008)}
+.bookshelf-page .jacket-front-brand .jacket-brand strong{font-size:8px}
+.bookshelf-page .book-jacket-front h3{position:absolute;left:12px;right:12px;bottom:42px;margin:0;color:#fff8ec;text-align:left;font:700 clamp(13px,2vw,22px)/1.08 "Playfair Display",Georgia,serif;text-shadow:0 2px 8px #000c}
+.bookshelf-page .jacket-front-footer{position:absolute;left:11px;right:11px;bottom:12px;display:flex;flex-direction:column;gap:4px;color:#f5ddb0;font:600 7px/1 "DM Sans",sans-serif;letter-spacing:.1em}
+.bookshelf-page .jacket-front-footer strong{font-size:8px;letter-spacing:.06em}
+.bookshelf-page .free-shelf-scroll{width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#aa7a46 #e4d5b8;padding-bottom:8px}
+.bookshelf-page .free-shelf-scroll .free-board{width:100%;min-width:0;grid-template-columns:repeat(8,minmax(0,1fr));scroll-snap-align:start}
+.bookshelf-page .free-shelf-scroll .library-book{scroll-snap-align:start}
+@media(max-width:760px){.bookshelf-page .free-shelf-scroll{margin:0 -2px}.bookshelf-page .free-shelf-scroll .free-board{width:680px;min-width:680px;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;padding:17px 12px 23px}.bookshelf-page .free-shelf-scroll .library-book{max-width:74px}.bookshelf-page .premium-board .library-book{max-width:112px}.bookshelf-page .book-jacket-layout{aspect-ratio:2.05/1}.bookshelf-page .book-jacket-back{padding:7px}.bookshelf-page .book-jacket-front h3{font-size:12px;bottom:35px}.bookshelf-page .book-jacket-spine{padding:6px 2px}.bookshelf-page .book-jacket-spine img{width:17px;height:17px}}
+@media(max-width:390px){.bookshelf-page .free-shelf-scroll .free-board{min-width:640px;width:640px;gap:12px}.bookshelf-page .free-shelf-scroll .library-book{max-width:68px}.bookshelf-page .premium-board .library-book{max-width:102px}}
