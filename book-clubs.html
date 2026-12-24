@@ -90,7 +90,7 @@
         <section data-club-step="3" class="club-wizard-step" hidden>
           <h3>Set the club's ground rules</h3>
           <p class="club-wizard-hint">Choose who can discover the club and suggest a pace that feels welcoming.</p>
-          <label>Who can join?<select name="visibility"><option value="public">Public — discoverable by readers</option><option value="private">Private — readers apply to join</option></select></label>
+          <label>Who can join?<select name="visibility"><option value="public">Public ; discoverable by readers</option><option value="private">Private ; readers apply to join</option></select></label>
           <label>Suggested reading plan <span class="clubs-muted">(optional)</span><textarea name="reading_plan" maxlength="2000" placeholder="Weekly chapters, reading pace, first meeting plan, or discussion rhythm."></textarea></label>
           <p class="club-review-note">New clubs are reviewed by the Voiceoftaade team before appearing publicly. Readers applying to join will answer a short set of thoughtful questions.</p>
         </section>
@@ -120,7 +120,7 @@
       <form id="createSessionForm" class="clubs-form compact-form" hidden>
         <h4>Schedule a reading session</h4>
         <label>Session title<input name="title" required maxlength="160" placeholder="Weekly reading circle"></label>
-        <div class="clubs-form-row"><label>Chapter or section<input name="chapter_label" maxlength="120" placeholder="Chapters 1–2"></label><label>Starts<input name="starts_at" type="datetime-local" required></label></div>
+        <div class="clubs-form-row"><label>Chapter or section<input name="chapter_label" maxlength="120" placeholder="Chapters 1;2"></label><label>Starts<input name="starts_at" type="datetime-local" required></label></div>
         <label>Ends (optional)<input name="ends_at" type="datetime-local"></label>
         <label>Session notes<textarea name="details" maxlength="2000" placeholder="What should readers prepare?"></textarea></label>
         <button class="clubs-button clubs-button-gold" type="submit">Schedule session</button>
@@ -130,7 +130,7 @@
     <section class="club-detail-section">
       <div class="clubs-section-heading"><div><p class="clubs-eyebrow">SHARE IDEAS</p><h3>Chapter discussions</h3></div></div>
       <form id="createDiscussionForm" class="clubs-form compact-form" hidden>
-        <label>Chapter or topic<input name="title" required maxlength="180" placeholder="Chapter 1 — The central idea"></label>
+        <label>Chapter or topic<input name="title" required maxlength="180" placeholder="Chapter 1 ; The central idea"></label>
         <label>Discussion prompt<textarea name="body" required maxlength="10000" placeholder="What stood out to you? What would you like the group to explore?"></textarea></label>
         <button class="clubs-button clubs-button-gold" type="submit">Start discussion</button>
       </form>
@@ -142,7 +142,7 @@
       <form id="createPollForm" class="clubs-form compact-form" hidden>
         <h4>Create a club poll</h4>
         <label>Question<input name="question" required minlength="5" maxlength="240" placeholder="Which chapter should we discuss next?"></label>
-        <label>Options <span class="clubs-muted">(one per line, 2–6 options)</span><textarea name="options" required rows="4" placeholder="Chapter 1&#10;Chapter 2&#10;Chapter 3"></textarea></label>
+        <label>Options <span class="clubs-muted">(one per line, 2;6 options)</span><textarea name="options" required rows="4" placeholder="Chapter 1&#10;Chapter 2&#10;Chapter 3"></textarea></label>
         <label>Poll closes (optional)<input name="closes_at" type="datetime-local"></label>
         <button class="clubs-button clubs-button-gold" type="submit">Publish poll</button>
       </form>
