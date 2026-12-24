@@ -71,7 +71,7 @@ p{line-height:1.75}
   border-radius:0 0 28px 28px;
 }
 .inner-hero:after,.store-hero:after{
-  content:"✳";position:absolute;right:5%;top:4%;font:clamp(7rem,17vw,15rem)/1 Georgia,serif;
+  content:"";position:absolute;right:5%;top:4%;font:clamp(7rem,17vw,15rem)/1 Georgia,serif;
   color:rgba(216,181,109,.09);pointer-events:none;
 }
 .about-page-grid,.contact-page-grid{gap:clamp(24px,4vw,54px)}

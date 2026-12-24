@@ -17,7 +17,7 @@ const calendarLinks=ev=>{
 };
 function render(){
  const host=$("eventsList");if(!host)return;
- if(!events.length){host.innerHTML='<div class="events-empty"><span class="empty-icon">✳</span><h3>The next chapter is being planned.</h3><p>There are no published events on the calendar yet. Check back for reading circles, author sessions, workshops and book-club gatherings.</p><a href="community.html">Join the reader community →</a></div>';return;}
+ if(!events.length){host.innerHTML='<div class="events-empty"><span class="empty-icon">CAL</span><h3>The next chapter is being planned.</h3><p>There are no published events on the calendar yet. Check back for reading circles, author sessions, workshops and book-club gatherings.</p><a href="community.html">Join the reader community →</a></div>';return;}
  host.innerHTML=events.map(ev=>{
   const past=new Date(ev.starts_at)<new Date(),mine=rsvps.get(ev.id)?.status==="going";
   const date=new Date(ev.starts_at);let day="";try{day=new Intl.DateTimeFormat(undefined,{day:"2-digit",month:"short"}).format(date);}catch(_){}
