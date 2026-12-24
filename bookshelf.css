@@ -236,3 +236,155 @@ body.reading-modal-open{overflow:hidden}
  .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine strong{font-size:5px!important}
  .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine em{font-size:4px!important}
 }
+
+
+/* Final compact typography and collision control for the book detail jacket. */
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-layout{
+  height:auto!important;
+  aspect-ratio:2.15/1!important;
+  grid-template-columns:minmax(0,1fr) clamp(22px,4.2vw,30px) minmax(0,1fr)!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back{
+  box-sizing:border-box!important;
+  padding:clamp(5px,.8vw,9px)!important;
+  gap:3px!important;
+  justify-content:flex-start!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back .jacket-brand,
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front .jacket-brand{
+  min-height:12px!important;
+  max-height:18px!important;
+  gap:3px!important;
+  overflow:hidden!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back .jacket-brand img,
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front .jacket-brand img{
+  width:10px!important;height:10px!important;flex:0 0 10px!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-publisher-name{
+  font-size:4.5px!important;line-height:1.05!important;letter-spacing:0!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back .jacket-eyebrow{
+  margin:2px 0!important;font-size:4px!important;line-height:1.1!important;letter-spacing:.06em!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back h3{
+  margin:1px 0 3px!important;
+  max-height:23%!important;
+  overflow:hidden!important;
+  font-size:clamp(6px,.75vw,8px)!important;
+  line-height:1.12!important;
+  overflow-wrap:anywhere!important;
+  text-wrap:pretty!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back>p:not(.jacket-eyebrow){
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:4!important;
+  line-clamp:4!important;
+  max-height:42%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  font-size:clamp(4.5px,.55vw,6px)!important;
+  line-height:1.28!important;
+  overflow-wrap:anywhere!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-back-footer{
+  gap:2px!important;
+  margin-top:auto!important;
+  padding-top:3px!important;
+  font-size:4px!important;
+  line-height:1.1!important;
+  overflow:hidden!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-back-footer strong{
+  font-size:4.5px!important;line-height:1.1!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine{
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  padding:5px 2px!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine img{
+  width:10px!important;height:10px!important;flex:0 0 10px!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine .spine-brand,
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine .spine-publisher{
+  font-size:4px!important;line-height:1!important;letter-spacing:0!important;
+  writing-mode:horizontal-tb!important;
+  white-space:nowrap!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine strong{
+  max-height:48%!important;max-width:100%!important;
+  margin:2px 0!important;
+  font-size:5px!important;line-height:1.05!important;
+  writing-mode:vertical-rl!important;
+  overflow:hidden!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-spine em{
+  max-width:100%!important;
+  font-size:4px!important;line-height:1!important;
+  writing-mode:vertical-rl!important;
+  white-space:nowrap!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front .jacket-front-brand{
+  top:5px!important;left:5px!important;right:4px!important;
+  overflow:hidden!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front h3{
+  left:6px!important;right:6px!important;bottom:21px!important;
+  max-height:35%!important;
+  overflow:hidden!important;
+  font-size:clamp(7px,.95vw,10px)!important;
+  line-height:1.08!important;
+  overflow-wrap:anywhere!important;
+  text-wrap:pretty!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-front-footer{
+  left:5px!important;right:5px!important;bottom:4px!important;
+  display:flex!important;flex-direction:column!important;gap:2px!important;
+  max-height:16%!important;overflow:hidden!important;
+  font-size:4px!important;line-height:1!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .jacket-front-footer strong{
+  font-size:4.5px!important;line-height:1!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy{
+  font-size:12px!important;line-height:1.45!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy .eyebrow{
+  font-size:9px!important;letter-spacing:.08em!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy h2{
+  font-size:clamp(17px,2.5vw,21px)!important;line-height:1.15!important;
+  margin:4px 30px 7px 0!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy h3{
+  font-size:13px!important;line-height:1.2!important;margin:12px 0 5px!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy p,
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy li{
+  font-size:11px!important;line-height:1.42!important;
+}
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy .button,
+.bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy button{
+  font-size:11px!important;line-height:1.2!important;padding:8px 11px!important;
+}
+@media(max-width:640px){
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-layout{
+   aspect-ratio:1.75/1!important;
+   grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)!important;
+ }
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back{padding:4px!important;gap:2px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back h3{font-size:6px!important;max-height:25%!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-back>p:not(.jacket-eyebrow){font-size:4px!important;line-height:1.2!important;-webkit-line-clamp:3!important;line-clamp:3!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .book-jacket-front h3{font-size:7px!important;bottom:18px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .jacket-publisher-name{font-size:4px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy h2{font-size:17px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy h3{font-size:12px!important}
+ .bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy p,
+ .bookshelf-page .book-detail-panel:not([hidden]) .detail-book-copy li{font-size:10px!important}
+}
