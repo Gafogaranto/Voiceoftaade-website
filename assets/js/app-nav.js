@@ -59,7 +59,7 @@ const fallback=document.createElement("style");fallback.id="vtNavFallbackStyles"
   const css=document.createElement("link");css.rel="stylesheet";css.href="assets/css/social-navigation.css?v=20261112-nav2";document.head.appendChild(css);
 const platform=document.createElement("link");platform.rel="stylesheet";platform.href="assets/css/platform-redesign.css?v=20261112-platform2";document.head.appendChild(platform);
 const brandStylesheet=document.createElement("link");brandStylesheet.rel="stylesheet";brandStylesheet.href="assets/css/brand-identity.css?v=20261220-vot3";document.head.appendChild(brandStylesheet);
-const siteRefinements=document.createElement("link");siteRefinements.rel="stylesheet";siteRefinements.href="assets/css/site-refinements.css?v=20261224-mobile-fix1";document.head.appendChild(siteRefinements);
+const siteRefinements=document.createElement("link");siteRefinements.rel="stylesheet";siteRefinements.href="assets/css/site-refinements.css?v=20261224-full-line-mobile2";document.head.appendChild(siteRefinements);
 if(window.supabase?.createClient){
  try{
   const navAuthStorage={getItem(key){try{return localStorage.getItem(key)??sessionStorage.getItem(key);}catch(_){return null;}},setItem(key,value){try{if(sessionStorage.getItem(key)!==null)sessionStorage.setItem(key,value);else localStorage.setItem(key,value);}catch(_){try{sessionStorage.setItem(key,value);}catch(__){}}},removeItem(key){try{localStorage.removeItem(key);sessionStorage.removeItem(key);}catch(_){}}};
