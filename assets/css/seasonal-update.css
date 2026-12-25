@@ -1,0 +1,47 @@
+/* Seasonal homepage greeting for Christmas 2026 and the arrival of 2027. */
+.vt-seasonal-feature[hidden] { display: none !important; }
+.vt-seasonal-feature {
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr);
+  align-items: center; gap: clamp(24px, 4vw, 54px);
+  width: min(1180px, calc(100% - 48px));
+  margin: clamp(24px, 4vw, 46px) auto;
+  padding: clamp(26px, 4.2vw, 48px); overflow: hidden;
+  color: #fffaf0; border: 1px solid rgba(220, 190, 127, .42);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 92% 0%, rgba(212, 174, 104, .24), transparent 34%), linear-gradient(118deg, #123b2c 0%, #174332 58%, #512b37 100%);
+  box-shadow: 0 22px 52px rgba(21, 48, 35, .16);
+}
+.vt-seasonal-feature::before {
+  content: ""; position: absolute; z-index: -1; width: 310px; height: 310px;
+  right: 12%; top: -235px; border: 1px solid rgba(244, 222, 175, .2);
+  border-radius: 50%; box-shadow: 0 0 0 24px rgba(244, 222, 175, .035), 0 0 0 54px rgba(244, 222, 175, .025);
+  pointer-events: none;
+}
+.vt-seasonal-copy { min-width: 0; }
+.vt-seasonal-eyebrow { margin: 0 0 12px; color: #e6c98f; font-size: .67rem; font-weight: 800; letter-spacing: .16em; }
+.vt-seasonal-copy h2 { max-width: 740px; margin: 0; color: #fffaf0; font: 600 clamp(1.85rem, 4vw, 3.2rem)/1.12 "Playfair Display", Georgia, serif; letter-spacing: -.025em; }
+.vt-seasonal-copy > p:not(.vt-seasonal-eyebrow) { max-width: 720px; margin: 15px 0 0; color: rgba(255, 250, 240, .84); font-size: .94rem; line-height: 1.8; }
+.vt-seasonal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 22px; }
+.vt-seasonal-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 17px; border: 1px solid #e3c27e; border-radius: 999px; background: #e3c27e; color: #183728; font-size: .77rem; font-weight: 800; transition: transform .18s ease, background .18s ease; }
+.vt-seasonal-actions a:hover { transform: translateY(-2px); background: #f0d99f; }
+.vt-seasonal-actions a.vt-seasonal-secondary { padding-left: 0; padding-right: 0; border-color: transparent; background: transparent; color: #fff5df; }
+.vt-seasonal-actions a.vt-seasonal-secondary:hover { color: #f1d79d; }
+.vt-seasonal-aside { min-width: 0; padding: 22px; border: 1px solid rgba(255, 250, 240, .2); border-radius: 18px; background: rgba(8, 27, 22, .26); box-shadow: inset 0 1px rgba(255, 255, 255, .08); backdrop-filter: blur(8px); }
+.vt-countdown-label { margin: 0 0 16px; color: #e6c98f; font-size: .65rem; font-weight: 800; letter-spacing: .15em; text-align: center; }
+.vt-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.vt-countdown-grid span { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 12px 4px 10px; border: 1px solid rgba(255, 250, 240, .12); border-radius: 10px; background: rgba(255, 250, 240, .075); }
+.vt-countdown-grid strong { color: #fffaf0; font: 600 clamp(1.15rem, 2vw, 1.7rem)/1 "DM Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.vt-countdown-grid small { color: rgba(255, 250, 240, .72); font-size: .62rem; }
+.vt-countdown-note { margin: 14px 0 0; color: rgba(255, 250, 240, .72); font-size: .72rem; text-align: center; }
+@media (max-width: 760px) {
+  .vt-seasonal-feature { grid-template-columns: minmax(0, 1fr); width: calc(100% - 28px); gap: 22px; margin: 22px auto; padding: 23px 18px; border-radius: 18px; }
+  .vt-seasonal-copy h2 { font-size: clamp(1.7rem, 7vw, 2.35rem); }
+  .vt-seasonal-copy > p:not(.vt-seasonal-eyebrow) { font-size: .84rem; line-height: 1.7; }
+  .vt-seasonal-actions { gap: 10px 16px; margin-top: 17px; }
+  .vt-seasonal-actions a { min-height: 39px; padding: 9px 13px; font-size: .72rem; }
+  .vt-seasonal-aside { padding: 16px 13px; }
+  .vt-countdown-grid span { padding: 10px 2px 8px; }
+  .vt-countdown-grid small { font-size: .58rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vt-seasonal-actions a { transition: none; } .vt-seasonal-actions a:hover { transform: none; } }
