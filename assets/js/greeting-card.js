@@ -342,116 +342,99 @@
   }
 
   function renderCard(data) {
-    const width = canvas.width;
-    const height = canvas.height;
-    ctx.clearRect(0, 0, width, height);
-    const background = ctx.createLinearGradient(0, 0, width, height);
-    background.addColorStop(0, "#1a4c37");
-    background.addColorStop(.52, "#0e2f27");
-    background.addColorStop(1, "#462831");
-    ctx.fillStyle = background;
-    ctx.fillRect(0, 0, width, height);
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#f7efdf";
+    ctx.fillRect(0, 0, w, h);
 
-    const glow = ctx.createRadialGradient(1420, 220, 30, 1420, 220, 620);
-    glow.addColorStop(0, "rgba(220,182,111,.22)");
-    glow.addColorStop(1, "rgba(220,182,111,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-
-    for (let i = 0; i < 46; i += 1) {
-      const x = 80 + ((i * 173) % 1640);
-      const y = 120 + ((i * 257) % 1980);
-      ctx.beginPath();
-      ctx.fillStyle = "rgba(255,246,220," + (i % 3 === 0 ? ".19" : ".08") + ")";
-      ctx.arc(x, y, i % 5 === 0 ? 3 : 1.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = "rgba(234,207,153,.85)";
-    ctx.lineWidth = 4;
-    roundRect(48, 48, 1704, 2154, 22);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(234,207,153,.32)";
-    ctx.lineWidth = 2;
-    roundRect(67, 67, 1666, 2116, 16);
-    ctx.stroke();
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ead5a5";
-    ctx.font = "800 29px Arial";
-    ctx.letterSpacing = "8px";
-    ctx.fillText("SEASON'S GREETINGS", 900, 150);
-    ctx.font = "700 22px Arial";
-    ctx.letterSpacing = "6px";
-    ctx.fillStyle = "rgba(255,248,231,.75)";
-    ctx.fillText("CHRISTMAS 2026  •  NEW YEAR 2027", 900, 202);
-    ctx.letterSpacing = "0px";
-
-    drawTree(900, 245);
-
-    ctx.fillStyle = "#fff6e7";
-    ctx.font = "600 105px Georgia";
-    ctx.fillText("Merry Christmas", 900, 780, 1520);
-    ctx.fillStyle = "#dcbf7c";
-    ctx.font = "italic 59px Georgia";
-    ctx.fillText("&", 900, 855);
-    ctx.fillStyle = "#fff6e7";
-    ctx.font = "600 87px Georgia";
-    ctx.fillText("Happy New Year", 900, 958, 1520);
-    ctx.fillStyle = "#e6c98e";
-    ctx.font = "600 110px Georgia";
-    ctx.fillText("2027", 900, 1082);
-
-    let cursorY = 1190;
-    if (data.to) {
-      ctx.fillStyle = "#dfc184";
-      ctx.font = "800 25px Arial";
-      ctx.letterSpacing = "7px";
-      ctx.fillText("A WISH FOR", 900, cursorY);
-      ctx.letterSpacing = "0px";
-      const recipientFit = fitFont(data.to, 1390, 2, 41, "Arial", "600");
-      drawCenteredLines(recipientFit.lines, cursorY + 62, recipientFit.font, "#fff5e5", 52);
-      cursorY += 62 + recipientFit.lines.length * 52 + 28;
-    } else {
-      cursorY += 32;
-    }
-
-    const bodyTop = cursorY + 20;
-    let bodyFont = fitFont(data.message, 1400, 8, 42, "Arial", "400");
-    if (bodyTop + bodyFont.lines.length * 59 > 1870) {
-      bodyFont = fitFont(data.message, 1400, 9, 37, "Arial", "400");
-    }
-    drawCenteredLines(bodyFont.lines, bodyTop, bodyFont.font, "rgba(255,248,234,.91)", 59);
-
-    ctx.strokeStyle = "rgba(228,199,145,.45)";
-    ctx.lineWidth = 2;
+    // Editorial split composition: illustrated tree panel, no portrait photography.
+    ctx.save();
+    ctx.fillStyle = "#123b2d";
     ctx.beginPath();
-    ctx.moveTo(270, 1930);
-    ctx.lineTo(1530, 1930);
-    ctx.stroke();
+    ctx.moveTo(0, 0); ctx.lineTo(690, 0); ctx.lineTo(690, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+    const glow = ctx.createRadialGradient(330, 950, 30, 330, 950, 700);
+    glow.addColorStop(0, "rgba(222,185,111,.18)");
+    glow.addColorStop(1, "rgba(222,185,111,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0,0,690,h);
+    ctx.strokeStyle = "rgba(226,194,135,.72)"; ctx.lineWidth = 3;
+    roundRect(34,34,622,h-68,18); ctx.stroke();
+    ctx.strokeStyle = "rgba(226,194,135,.28)"; ctx.lineWidth = 2;
+    roundRect(49,49,592,h-98,14); ctx.stroke();
 
-    ctx.fillStyle = "#dcbf7c";
-    ctx.font = "800 23px Arial";
-    ctx.letterSpacing = "7px";
-    ctx.fillText("WITH APPRECIATION", 900, 1992);
-    ctx.letterSpacing = "0px";
-    const senderFit = fitFont(data.from, 1420, 2, 51, "Georgia", "600");
-    drawCenteredLines(senderFit.lines, 2070, senderFit.font, "#fff7e8", 58);
+    // Soft festive lights behind the tree.
+    for (let i=0;i<24;i++) {
+      const x=105+((i*97)%470), y=160+((i*181)%1870);
+      ctx.beginPath(); ctx.fillStyle = i%2 ? "rgba(247,218,157,.26)" : "rgba(255,244,213,.17)";
+      ctx.arc(x,y, i%4===0?5:2.5,0,Math.PI*2); ctx.fill();
+    }
+    drawTree(345, 720);
+    // Larger baubles and ribbon details.
+    [[125,430,"#b95b4d"],[555,570,"#d7b66e"],[120,1260,"#d7b66e"],[560,1510,"#b95b4d"],[180,1800,"#d7b66e"]].forEach(([x,y,c])=>{
+      ctx.beginPath(); ctx.fillStyle=c; ctx.arc(x,y,24,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle="rgba(255,244,218,.7)"; ctx.lineWidth=3; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x,y-24); ctx.lineTo(x,y-42); ctx.stroke();
+    });
+    ctx.fillStyle="#ead7ad"; ctx.font="700 24px Arial"; ctx.textAlign="center"; ctx.letterSpacing="5px";
+    ctx.fillText("VOICEOFTAADE",345,2110);
+    ctx.font="500 18px Arial"; ctx.letterSpacing="3px";
+    ctx.fillText("PUBLICATIONS",345,2145);
+    ctx.restore();
 
-    ctx.beginPath();
-    ctx.fillStyle = "#d8b978";
-    ctx.arc(900, 2170, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#15382c";
-    ctx.font = "600 28px Georgia";
-    ctx.fillText("V", 900, 2180);
-    ctx.fillStyle = "#f2e2bd";
-    ctx.font = "800 20px Arial";
-    ctx.letterSpacing = "4px";
-    ctx.fillText("VOICEOFTAADE PUBLICATIONS", 900, 2220);
-    ctx.letterSpacing = "0px";
-    altText.textContent = "Christmas and New Year 2027 greeting. From " + data.from + ". To " + (data.to || "everyone") + ". Message: " + data.message;
-    canvas.setAttribute("aria-label", altText.textContent);
+    // Right hand greeting panel.
+    ctx.fillStyle="#8e2938"; ctx.font="800 23px Arial"; ctx.textAlign="center"; ctx.letterSpacing="5px";
+    ctx.fillText("SEASON'S GREETINGS",1240,205);
+    ctx.fillStyle="#b28b4c"; ctx.fillRect(850,245,780,2);
+
+    // A small illustrated Santa hat, used as a festive accent rather than a photograph.
+    ctx.save(); ctx.translate(1240,365); ctx.rotate(-.12);
+    ctx.fillStyle="#a92f3c"; ctx.beginPath(); ctx.moveTo(-105,35); ctx.quadraticCurveTo(-35,-95,82,-102); ctx.quadraticCurveTo(45,-5,105,35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#fffaf0"; ctx.beginPath(); ctx.ellipse(0,37,116,24,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(88,-95,25,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle="#173b2e"; ctx.font="600 83px Georgia"; ctx.letterSpacing="-2px";
+    ctx.fillText("Merry",1240,590);
+    ctx.fillText("Christmas",1240,690);
+    ctx.fillStyle="#a32f3e"; ctx.font="italic 48px Georgia"; ctx.letterSpacing="0px";
+    ctx.fillText("and",1240,775);
+    ctx.fillStyle="#173b2e"; ctx.font="600 67px Georgia";
+    ctx.fillText("Happy New Year",1240,875);
+    ctx.fillStyle="#a32f3e"; ctx.font="700 96px Georgia";
+    ctx.fillText("2027",1240,1000);
+
+    ctx.fillStyle="#a17b40"; ctx.font="800 20px Arial"; ctx.letterSpacing="5px";
+    ctx.fillText(data.to ? "A WISH FOR" : "WITH GRATITUDE",1240,1115);
+    ctx.letterSpacing="0px";
+    const recipient = data.to ? fitFont(data.to,760,2,32,"Arial","600") : null;
+    if (recipient) {
+      ctx.fillStyle="#284a3a"; ctx.font=recipient.font;
+      recipient.lines.forEach((line,i)=>ctx.fillText(line,1240,1170+i*43,780));
+    }
+    const messageTop = data.to ? 1275 : 1190;
+    const body = fitFont(data.message,760,12,30,"Arial","400");
+    ctx.font=body.font; ctx.fillStyle="#4d574d"; ctx.textAlign="center";
+    body.lines.forEach((line,i)=>ctx.fillText(line,1240,messageTop+i*47,790));
+
+    ctx.strokeStyle="rgba(163,47,62,.38)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(870,1900); ctx.lineTo(1610,1900); ctx.stroke();
+    ctx.fillStyle="#a17b40"; ctx.font="800 19px Arial"; ctx.letterSpacing="4px";
+    ctx.fillText("WARM WISHES FROM",1240,1960);
+    ctx.letterSpacing="0px";
+    const sender=fitFont(data.from,770,2,42,"Georgia","600");
+    ctx.fillStyle="#173b2e"; ctx.font=sender.font;
+    sender.lines.forEach((line,i)=>ctx.fillText(line,1240,2030+i*51,790));
+
+    ctx.fillStyle="#8e2938"; ctx.font="600 18px Arial"; ctx.letterSpacing="2px";
+    ctx.fillText("READ · REFLECT · LIVE DELIBERATELY",1240,2180);
+    ctx.letterSpacing="0px";
+
+    // Fine gold corner accents on the cream panel.
+    ctx.strokeStyle="rgba(177,139,76,.45)"; ctx.lineWidth=2;
+    [[730,45,1,1],[1750,45,-1,1],[730,2205,1,-1],[1750,2205,-1,-1]].forEach(([x,y,sx,sy])=>{
+      ctx.beginPath(); ctx.moveTo(x,y+sy*72); ctx.lineTo(x,y); ctx.lineTo(x+sx*72,y); ctx.stroke();
+    });
+    altText.textContent = "Voiceoftaade Publications Christmas and New Year 2027 greeting card. An illustrated glowing Christmas tree on a deep green panel, with a cream and burgundy greeting panel. From " + data.from + ". To " + (data.to || "everyone") + ". Message: " + data.message;
+    canvas.setAttribute("aria-label",altText.textContent);
   }
 
   function showStatus(text) {
