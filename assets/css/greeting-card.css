@@ -103,3 +103,22 @@
   .greeting-link-row .greeting-button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .greeting-button { transition: none; } .greeting-button:hover { transform: none; } }
+
+/* Exportable 4:5 greeting artwork and message generator controls. */
+.greeting-artwork-frame{width:100%;padding:0;overflow:hidden;border:1px solid rgba(196,166,110,.38);border-radius:8px 8px 20px 8px;background:#102f26;box-shadow:0 25px 58px rgba(30,49,38,.16)}
+.greeting-card-canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#102f26}
+.greeting-artwork-caption{padding:10px 12px;color:#d8c69e;background:#102f26;text-align:center;font-size:.58rem;font-weight:800;letter-spacing:.14em}
+.greeting-screen-reader-copy{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.greeting-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.greeting-share-actions #copyGreetingLink{grid-column:1/-1;justify-self:start}
+.greeting-message-tools{display:grid;gap:8px;padding:12px 13px;border:1px solid #e5ddcf;border-radius:12px;background:#faf7ef}
+.greeting-message-tools p{margin:0;color:#70796f;font-size:.72rem;line-height:1.55}
+.greeting-message-tools .greeting-button{justify-self:start;min-height:40px;padding:9px 14px}
+.greeting-editor-form select{width:100%;min-height:44px;padding:10px 13px;border:1px solid #d8d1c5;border-radius:10px;background:#fff;color:#25372d;font:500 .82rem "DM Sans",Arial,sans-serif}
+.greeting-editor-form select:focus-visible{outline:3px solid rgba(173,130,65,.45);outline-offset:3px}
+@media(max-width:600px){
+ .greeting-share-actions{grid-template-columns:minmax(0,1fr)}
+ .greeting-share-actions #copyGreetingLink{grid-column:auto;justify-self:stretch}
+ .greeting-share-actions .greeting-button{width:100%;min-width:0}
+ .greeting-artwork-caption{font-size:.52rem;letter-spacing:.1em}
+}

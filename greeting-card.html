@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="styles.css?v=20261224-mobile-fix1">
   <link rel="stylesheet" href="assets/css/editorial-refresh.css?v=20261112-hybrid-editorial4">
   <link rel="stylesheet" href="assets/css/app-nav-v3.css?v=20261224-mobile-fix1">
-  <link rel="stylesheet" href="assets/css/greeting-card.css?v=20261225-shareable-card1">
+  <link rel="stylesheet" href="assets/css/greeting-card.css?v=20261225-export-generator2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -49,31 +49,17 @@
 
     <section class="greeting-workspace" aria-label="Christmas and New Year greeting card">
       <div class="greeting-card-column">
-        <article class="greeting-card" id="greetingCard" aria-labelledby="greetingCardTitle">
-          <div class="greeting-card-ornament greeting-ornament-one" aria-hidden="true"></div>
-          <div class="greeting-card-ornament greeting-ornament-two" aria-hidden="true"></div>
-          <div class="greeting-card-topline"><span>SEASON'S GREETINGS</span><span>2026 / 2027</span></div>
-          <div class="greeting-card-rule" aria-hidden="true"><span></span></div>
-          <p class="greeting-card-kicker">WITH WARMTH AND GRATITUDE</p>
-          <h2 id="greetingCardTitle">Merry Christmas <span>&amp;</span><br>Happy New Year <em>2027</em></h2>
-          <div class="greeting-card-recipient" id="greetingRecipientWrap">
-            <span>FOR</span>
-            <strong id="greetingRecipient">Our readers, supporters and the wider community</strong>
-          </div>
-          <p class="greeting-card-message" id="greetingMessage">To our readers, supporters, friends and everyone who has been part of our journey, Merry Christmas and a Happy New Year 2027. Thank you for every page explored, every idea shared, every conversation joined and every moment of encouragement. May this season bring peace and warmth, and may the year ahead open new paths to learning, creativity, meaningful connections and purposeful living.</p>
-          <div class="greeting-card-signoff">
-            <span>WITH APPRECIATION</span>
-            <strong id="greetingSender">Voiceoftaade Publications</strong>
-          </div>
-          <div class="greeting-card-footer">
-            <span class="greeting-card-monogram" aria-hidden="true">V</span>
-            <span><strong>VOICEOFTAADE PUBLICATIONS</strong><small>IDEAS. PERSPECTIVES. PURPOSE.</small></span>
-          </div>
-          <p class="greeting-card-credit">A greeting to share, personalise and pass along.</p>
-        </article>
+        <div class="greeting-artwork-frame">
+          <canvas class="greeting-card-canvas" id="greetingCard" width="1800" height="2250" role="img" aria-label="Christmas and New Year greeting card preview">
+            Merry Christmas and Happy New Year 2027. A personalised greeting card from Voiceoftaade Publications.
+          </canvas>
+          <div class="greeting-artwork-caption">PORTRAIT GREETING CARD · HIGH RESOLUTION PNG</div>
+        </div>
+        <p class="greeting-screen-reader-copy" id="greetingCardAlt" aria-live="polite"></p>
 
         <div class="greeting-share-actions">
-          <button class="greeting-button greeting-button-primary" id="shareGreeting" type="button">Share this greeting <span aria-hidden="true">↗</span></button>
+          <button class="greeting-button greeting-button-primary" id="downloadGreeting" type="button">Download card image <span aria-hidden="true">↓</span></button>
+          <button class="greeting-button greeting-button-dark" id="shareGreeting" type="button">Share card + link <span aria-hidden="true">↗</span></button>
           <button class="greeting-button greeting-button-outline" id="copyGreetingLink" type="button">Copy card link</button>
         </div>
         <p class="greeting-status" id="greetingStatus" aria-live="polite">This is the official greeting from Voiceoftaade Publications.</p>
@@ -102,8 +88,20 @@
           <input id="greetingFrom" name="from" type="text" maxlength="60" placeholder="e.g. Your name, family or organisation" required>
           <label for="greetingTo">Who is it for?</label>
           <input id="greetingTo" name="to" type="text" maxlength="90" placeholder="e.g. Friends, family and loved ones">
+          <label for="greetingTone">Choose a message style</label>
+          <select id="greetingTone" name="tone">
+            <option value="heartfelt">Heartfelt and warm</option>
+            <option value="cheerful">Cheerful and joyful</option>
+            <option value="professional">Professional and appreciative</option>
+            <option value="hopeful">Hopeful and encouraging</option>
+            <option value="faith">Faith and gratitude</option>
+          </select>
+          <div class="greeting-message-tools">
+            <p>Need inspiration? Generate a fresh message with a different combination of wording.</p>
+            <button class="greeting-button greeting-button-outline" id="generateMessage" type="button">Generate a message <span aria-hidden="true">↻</span></button>
+          </div>
           <label for="greetingCustomMessage">Your Christmas and New Year message</label>
-          <textarea id="greetingCustomMessage" name="message" rows="6" maxlength="420" required placeholder="Write your own thoughtful message here."></textarea>
+          <textarea id="greetingCustomMessage" name="message" rows="6" maxlength="420" required placeholder="Write your own thoughtful message or generate one above."></textarea>
           <div class="greeting-character-count"><span id="greetingCharacterCount">0</span> / 420 characters</div>
           <div class="greeting-form-actions">
             <button class="greeting-button greeting-button-primary" type="submit">Build my greeting link <span aria-hidden="true">↗</span></button>
@@ -137,6 +135,6 @@
     </div>
   </footer>
   <script src="assets/js/app-nav.js?v=20261224-mobile-fix1" defer></script>
-  <script src="assets/js/greeting-card.js?v=20261225-shareable-card1" defer></script>
+  <script src="assets/js/greeting-card.js?v=20261225-export-generator2" defer></script>
 </body>
 </html>
