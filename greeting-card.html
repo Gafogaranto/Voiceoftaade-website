@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f26">
+  <meta name="description" content="A Christmas and New Year greeting from Voiceoftaade Publications. Share the official message or create a personalised greeting of your own.">
+  <meta property="og:site_name" content="Voiceoftaade Publications">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Christmas and New Year Greeting | Voiceoftaade Publications">
+  <meta property="og:description" content="Send a thoughtful Christmas and New Year greeting. Personalise your message and share your own card with a link.">
+  <meta property="og:url" content="https://gafogaranto.github.io/Voiceoftaade-website/greeting-card.html">
+  <meta property="og:image" content="https://gafogaranto.github.io/Voiceoftaade-website/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Christmas and New Year Greeting | Voiceoftaade Publications">
+  <meta name="twitter:description" content="A greeting to share, personalise and pass along.">
+  <meta name="twitter:image" content="https://gafogaranto.github.io/Voiceoftaade-website/assets/icon-512.png">
+  <title>Christmas and New Year Greeting | Voiceoftaade Publications</title>
+  <link rel="icon" href="assets/voiceoftaade-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261224-mobile-fix1">
+  <link rel="stylesheet" href="assets/css/editorial-refresh.css?v=20261112-hybrid-editorial4">
+  <link rel="stylesheet" href="assets/css/app-nav-v3.css?v=20261224-mobile-fix1">
+  <link rel="stylesheet" href="assets/css/greeting-card.css?v=20261225-shareable-card1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="theme.js?v=20261028-library-nav2"></script>
+  <link rel="canonical" href="https://gafogaranto.github.io/Voiceoftaade-website/greeting-card.html">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+</head>
+<body class="inner-page greeting-page">
+  <div class="announcement">A SEASON OF GRATITUDE · A YEAR OF NEW POSSIBILITIES</div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Voiceoftaade home">
+      <img class="brand-logo" src="assets/voiceoftaade-logo-on-colour.svg" alt="Voiceoftaade Publications">
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="books.html">Library</a><a href="store.html">Store</a><a href="journals.html">Journal</a><a href="about.html">About Us</a><a href="community.html">Community</a><a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="greeting-main">
+    <section class="greeting-intro">
+      <p class="eyebrow">A GREETING WORTH SHARING</p>
+      <h1>Let good wishes <em>travel.</em></h1>
+      <p>Share the official Voiceoftaade Publications greeting, or create a message in your own name. Your personal greeting gets its own link, so the words travel with it wherever it goes.</p>
+    </section>
+
+    <section class="greeting-workspace" aria-label="Christmas and New Year greeting card">
+      <div class="greeting-card-column">
+        <article class="greeting-card" id="greetingCard" aria-labelledby="greetingCardTitle">
+          <div class="greeting-card-ornament greeting-ornament-one" aria-hidden="true"></div>
+          <div class="greeting-card-ornament greeting-ornament-two" aria-hidden="true"></div>
+          <div class="greeting-card-topline"><span>SEASON'S GREETINGS</span><span>2026 / 2027</span></div>
+          <div class="greeting-card-rule" aria-hidden="true"><span></span></div>
+          <p class="greeting-card-kicker">WITH WARMTH AND GRATITUDE</p>
+          <h2 id="greetingCardTitle">Merry Christmas <span>&amp;</span><br>Happy New Year <em>2027</em></h2>
+          <div class="greeting-card-recipient" id="greetingRecipientWrap">
+            <span>FOR</span>
+            <strong id="greetingRecipient">Our readers, supporters and the wider community</strong>
+          </div>
+          <p class="greeting-card-message" id="greetingMessage">To our readers, supporters, friends and everyone who has been part of our journey, Merry Christmas and a Happy New Year 2027. Thank you for every page explored, every idea shared, every conversation joined and every moment of encouragement. May this season bring peace and warmth, and may the year ahead open new paths to learning, creativity, meaningful connections and purposeful living.</p>
+          <div class="greeting-card-signoff">
+            <span>WITH APPRECIATION</span>
+            <strong id="greetingSender">Voiceoftaade Publications</strong>
+          </div>
+          <div class="greeting-card-footer">
+            <span class="greeting-card-monogram" aria-hidden="true">V</span>
+            <span><strong>VOICEOFTAADE PUBLICATIONS</strong><small>IDEAS. PERSPECTIVES. PURPOSE.</small></span>
+          </div>
+          <p class="greeting-card-credit">A greeting to share, personalise and pass along.</p>
+        </article>
+
+        <div class="greeting-share-actions">
+          <button class="greeting-button greeting-button-primary" id="shareGreeting" type="button">Share this greeting <span aria-hidden="true">↗</span></button>
+          <button class="greeting-button greeting-button-outline" id="copyGreetingLink" type="button">Copy card link</button>
+        </div>
+        <p class="greeting-status" id="greetingStatus" aria-live="polite">This is the official greeting from Voiceoftaade Publications.</p>
+        <div class="greeting-link-panel" id="greetingLinkPanel" hidden>
+          <label for="greetingLink">Your shareable card link</label>
+          <div class="greeting-link-row">
+            <input id="greetingLink" type="url" readonly>
+            <button class="greeting-button greeting-button-outline" id="copyVisibleLink" type="button">Copy</button>
+          </div>
+          <p>Anyone who opens this link will see this card and can create a different greeting of their own.</p>
+        </div>
+      </div>
+
+      <aside class="greeting-editor-card">
+        <p class="eyebrow">PASS THE WISHES ALONG</p>
+        <h2>Make this greeting <em>your own.</em></h2>
+        <p class="greeting-editor-copy">Add your name, choose who the greeting is for and write a message that sounds like you. We will create a unique link for your version.</p>
+        <button class="greeting-button greeting-button-dark" id="openGreetingEditor" type="button">Create your own greeting <span aria-hidden="true">→</span></button>
+
+        <form class="greeting-editor-form" id="greetingEditor" hidden>
+          <div class="greeting-form-heading">
+            <h3>Personalise your card</h3>
+            <p>Your message appears on the card and stays in its share link.</p>
+          </div>
+          <label for="greetingFrom">Your name or organisation</label>
+          <input id="greetingFrom" name="from" type="text" maxlength="60" placeholder="e.g. Your name, family or organisation" required>
+          <label for="greetingTo">Who is it for?</label>
+          <input id="greetingTo" name="to" type="text" maxlength="90" placeholder="e.g. Friends, family and loved ones">
+          <label for="greetingCustomMessage">Your Christmas and New Year message</label>
+          <textarea id="greetingCustomMessage" name="message" rows="6" maxlength="420" required placeholder="Write your own thoughtful message here."></textarea>
+          <div class="greeting-character-count"><span id="greetingCharacterCount">0</span> / 420 characters</div>
+          <div class="greeting-form-actions">
+            <button class="greeting-button greeting-button-primary" type="submit">Build my greeting link <span aria-hidden="true">↗</span></button>
+            <button class="greeting-text-button" id="cancelGreetingEdit" type="button">Cancel</button>
+          </div>
+          <p class="greeting-form-note">Keep your message kind and suitable for everyone. Do not add private information.</p>
+        </form>
+
+        <div class="greeting-editor-note">
+          <span class="greeting-note-line"></span>
+          <p>Every card carries the Voiceoftaade Publications greeting page link, so each reader can pass the tradition on with a message of their own.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="greeting-bottom-note">
+      <p class="eyebrow">FROM ONE READER TO ANOTHER</p>
+      <h2>One thoughtful message can <em>go a long way.</em></h2>
+      <p>Thank you for reading, supporting independent publishing and sharing ideas that make room for a more thoughtful world.</p>
+      <a href="index.html">Return to Voiceoftaade Publications <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="index.html"><img class="brand-logo footer-logo" src="assets/voiceoftaade-logo-on-colour.svg" alt="Voiceoftaade Publications"></a>
+    <p>A home for thoughtful words and purposeful living.</p>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Voiceoftaade Publications</span>
+      <span>Read · Reflect · Live deliberately.</span>
+      <a href="index.html">Back to home ↑</a>
+    </div>
+  </footer>
+  <script src="assets/js/app-nav.js?v=20261224-mobile-fix1" defer></script>
+  <script src="assets/js/greeting-card.js?v=20261225-shareable-card1" defer></script>
+</body>
+</html>
