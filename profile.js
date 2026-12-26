@@ -129,17 +129,7 @@ async function init(){
   const root=$(id);
   if(root){root.addEventListener("click",openOriginalProfilePost);root.addEventListener("keydown",openOriginalProfilePost);}
  });
- const openOriginalProfilePost=event=>{
-  const card=event.target.closest(".profile-post[data-original-post]");
-  if(!card)return;
-  if(event.type==="keydown"&&!["Enter"," "].includes(event.key))return;
-  if(event.type==="keydown")event.preventDefault();
-  location.href=postHref(card.dataset.originalPost);
- };
- ["profilePosts","profileReplies","profileLikes"].forEach(id=>{
-  const root=$(id);
-  if(root){root.addEventListener("click",openOriginalProfilePost);root.addEventListener("keydown",openOriginalProfilePost);}
- });
+
  $("profilePosts").innerHTML=pubPosts.length?pubPosts.map(post=>renderTimelineItem(post,"Post")).join(""):'<div class="profile-empty-card"><span>V</span><h3>No posts yet</h3><p>When this reader publishes, their writing will appear here.</p></div>';
  $("profileReplies").innerHTML=pubReplies.length?pubReplies.map(reply=>renderTimelineItem(reply,"Reply")).join(""):'<div class="profile-empty-card"><span>↩</span><h3>No replies yet</h3><p>Thoughtful responses from this reader will appear here.</p></div>';
  $("profileLikes").innerHTML=likedPosts.length?likedPosts.map(post=>renderTimelineItem(post,"Liked post")).join(""):'<div class="profile-empty-card"><span>♡</span><h3>No liked posts to show</h3><p>Posts this reader likes and is allowed to view will appear here.</p></div>';
