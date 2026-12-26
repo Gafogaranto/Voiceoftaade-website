@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const home="index.html",current=location.pathname.split("/").pop()||home;
+const home="community.html",current=location.pathname.split("/").pop()||"index.html";
 const icon=(paths)=>'<svg class="vt-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
 const icons={
  home:icon('<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>'),
