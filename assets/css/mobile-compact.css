@@ -1,0 +1,183 @@
+/* Voiceoftaade compact mobile system. Desktop styling is intentionally untouched. */
+@media (max-width: 680px) {
+  html { scroll-padding-top: 66px; }
+  body { font-size: 14.5px; line-height: 1.62; overflow-x: hidden; }
+  p, li { font-size: .9rem; line-height: 1.65; }
+  .announcement {
+    min-height: 0 !important;
+    padding: 6px 10px !important;
+    font-size: .56rem !important;
+    line-height: 1.35 !important;
+    letter-spacing: .105em !important;
+  }
+  .site-header {
+    min-height: 58px !important;
+    height: auto !important;
+    padding: 6px 13px !important;
+    gap: 10px !important;
+  }
+  .site-header .brand { min-width: 0; max-width: 76%; }
+  .site-header .brand-logo {
+    display: block !important;
+    width: min(55vw, 184px) !important;
+    max-width: 100% !important;
+    height: 42px !important;
+    max-height: 42px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .site-header .menu-toggle,
+  .site-header .vt-menu-toggle,
+  .site-header #menuToggle,
+  .site-header #accountMenuToggle {
+    display: inline-flex !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    font-size: 1.12rem !important;
+    line-height: 1 !important;
+    flex: 0 0 40px !important;
+  }
+  .site-header nav { gap: 5px; font-size: .86rem; }
+  .site-header nav a { min-height: 42px; padding: 9px 12px; }
+  .hero {
+    min-height: 0 !important;
+    padding: 32px 18px 28px !important;
+    gap: 17px !important;
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .hero h1 {
+    max-width: 100%;
+    font-size: clamp(2rem, 8.1vw, 2.58rem) !important;
+    line-height: 1.07 !important;
+    letter-spacing: -.04em !important;
+  }
+  .hero-intro {
+    margin: 15px 0 18px !important;
+    font-size: .9rem !important;
+    line-height: 1.65 !important;
+  }
+  .eyebrow { margin-bottom: 10px !important; font-size: .58rem !important; letter-spacing: .13em !important; }
+  .hero-actions, .book-actions, .community-actions { gap: 12px !important; }
+  .button, .read-more, .text-link {
+    font-size: .75rem !important;
+  }
+  .button { min-height: 42px; padding: 10px 14px !important; gap: 10px !important; }
+  .hero-art, .hero-art.hero-library-art {
+    width: 100% !important;
+    height: 278px !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+  }
+  .hero-photo-frame { border-radius: 18px !important; }
+  .hero-glass-note { padding: 8px 10px !important; font-size: .7rem !important; }
+  .hero-glass-note strong { font-size: .73rem !important; }
+  .hero-glass-note small { font-size: .62rem !important; }
+  .hero-floating-book-one { width: 76px !important; height: 108px !important; padding: 8px !important; }
+  .hero-floating-book-two { width: 88px !important; height: 118px !important; padding: 8px !important; }
+  .hero-photo-credit { font-size: .48rem !important; }
+  .ticker { gap: 11px !important; padding: 10px 12px !important; font-size: .53rem !important; letter-spacing: .1em !important; }
+  .section { padding: 42px 18px !important; }
+  .section-heading { gap: 12px !important; margin-bottom: 18px !important; }
+  h1, .inner-hero h1, .store-hero h1, .shelf-hero h1, .reader-top h1 {
+    font-size: clamp(1.8rem, 7.4vw, 2.42rem) !important;
+    line-height: 1.12 !important;
+  }
+  h2, .section h2, .section-heading h2, .vt-home-v3 .vt-sdg-intro h2 {
+    font-size: clamp(1.45rem, 6vw, 1.95rem) !important;
+    line-height: 1.16 !important;
+  }
+  h3 { font-size: 1.06rem !important; line-height: 1.25 !important; }
+  h4 { font-size: .94rem !important; }
+  .inner-hero, .store-hero, .shelf-hero {
+    padding: 32px 18px !important;
+    border-radius: 0 0 18px 18px !important;
+  }
+  .article-grid, .reading-summary-grid, .store-grid { gap: 12px !important; }
+  .article-card, .reading-summary-card, .store-card,
+  .contact-form-panel, .contact-side-panel, .about-principles article {
+    padding: 14px !important;
+    border-radius: 14px !important;
+  }
+  .vt-home-v3 .vt-reading-stage {
+    min-height: 0 !important;
+    padding: 30px 18px 22px !important;
+    gap: 12px !important;
+  }
+  .vt-home-v3 .vt-reading-stage-copy h2 { font-size: clamp(1.8rem, 7.5vw, 2.35rem) !important; }
+  .vt-home-v3 .vt-reading-stage-copy > p:not(.eyebrow) { font-size: .88rem !important; line-height: 1.6 !important; }
+  .vt-home-v3 .vt-reading-stage-art { min-height: 205px !important; border-radius: 16px !important; }
+  .vt-home-v3 .vt-open-book { transform: scale(.76); }
+  .vt-home-v3 .vt-stage-bottomline { gap: 7px !important; font-size: .45rem !important; letter-spacing: .08em !important; }
+  .vt-manifesto { padding: 34px 18px !important; }
+  .vt-manifesto-grid { gap: 14px !important; }
+  .vt-manifesto-grid > div { font-size: .88rem !important; line-height: 1.65 !important; }
+  .vt-manifesto-values { margin-top: 24px !important; }
+  .vt-manifesto-values > span { padding: 12px 9px !important; font-size: .74rem !important; }
+  .vt-manifesto-values small { font-size: .66rem !important; }
+  .daily-wisdom { padding: 30px 18px !important; }
+  .daily-wisdom-inner { gap: 18px !important; }
+  .wisdom-art-card { padding: 16px !important; min-height: 210px !important; }
+  .wisdom-art-card blockquote { font-size: 1.15rem !important; line-height: 1.4 !important; }
+  .vt-wisdom-side h2 { font-size: 1.8rem !important; }
+  .vt-wisdom-side .wisdom-caption { font-size: .86rem !important; line-height: 1.6 !important; }
+  .vt-feature-book-section { padding: 34px 18px !important; }
+  .vt-feature-book { gap: 18px !important; }
+  .vt-book-art { width: min(62%, 220px) !important; min-height: 270px !important; padding: 16px !important; }
+  .vt-feature-book-copy > p:not(.eyebrow) { font-size: .86rem !important; line-height: 1.6 !important; }
+  .vt-feature-book-copy h3 { font-size: 1.3rem !important; }
+  .vt-topic-tags span { font-size: .65rem !important; padding: 6px 8px !important; }
+  .vt-sdg-section { padding: 32px 16px !important; }
+  .vt-sdg-card { border-radius: 12px !important; padding: 10px !important; gap: 10px !important; }
+  .vt-sdg-card h3 { font-size: .92rem !important; }
+  .vt-sdg-card-content > p { font-size: .7rem !important; }
+  .vt-section-kicker { font-size: .53rem !important; margin-bottom: 18px !important; }
+  .vt-seasonal-feature { padding: 20px 16px !important; gap: 16px !important; border-radius: 14px !important; }
+  .vt-seasonal-copy h2 { font-size: 1.65rem !important; }
+  .vt-seasonal-copy > p:not(.vt-seasonal-eyebrow) { font-size: .84rem !important; line-height: 1.55 !important; }
+  .vt-seasonal-aside { padding: 14px !important; }
+  .vt-countdown-grid strong { font-size: 1.25rem !important; }
+  .site-footer { padding: 30px 16px 16px !important; }
+  .site-footer p, .footer-bottom { font-size: .72rem !important; line-height: 1.5 !important; }
+  .site-footer .brand-logo, .footer-brand .brand-logo { max-height: 72px !important; width: min(100%, 240px) !important; }
+  .account-story { min-height: 0 !important; padding: 23px 19px !important; }
+  .account-story h1 { font-size: clamp(1.95rem, 8vw, 2.55rem) !important; }
+  .story-copy { margin-top: 12px !important; font-size: .82rem !important; line-height: 1.6 !important; }
+  .account-panel { padding: 22px 18px 24px !important; }
+  .auth-heading h2 { font-size: 1.55rem !important; }
+  .account-page { padding: 16px 12px 34px !important; }
+  .account-page .site-header { min-height: 58px !important; }
+  .account-wrap { width: 100%; }
+  .account-layout { border-radius: 14px !important; }
+  .profile-card, .profile-content { padding: 13px !important; }
+  .reader { font-size: .94rem !important; line-height: 1.75 !important; }
+  .reader h1 { font-size: clamp(1.8rem, 7vw, 2.35rem) !important; }
+  .reader h2 { font-size: 1.2rem !important; }
+  .reader p { font-size: .92rem !important; line-height: 1.75 !important; }
+  input, select, textarea { font-size: 16px !important; }
+  .contact-form-panel, .contact-side-panel { padding: 15px !important; }
+  .community-intro, .community-workspace, .community-card { border-radius: 14px !important; }
+  .workspace-topbar { padding: 13px !important; }
+  .chat-post { padding: 14px !important; }
+}
+@media (max-width: 380px) {
+  .site-header { padding-left: 10px !important; padding-right: 10px !important; }
+  .site-header .brand-logo { width: min(52vw, 160px) !important; }
+  .hero { padding-left: 15px !important; padding-right: 15px !important; }
+  .hero h1 { font-size: clamp(1.85rem, 8vw, 2.2rem) !important; }
+  .vt-home-v3 .vt-reading-stage { padding-left: 15px !important; padding-right: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
