@@ -13,22 +13,27 @@
 <script src="theme.js" defer></script>
 <link rel="stylesheet" href="assets/css/mobile-compact.css?v=20261226-mobile-compact1">
 <link rel="stylesheet" href="assets/css/feed-echoes.css?v=20261226-echo-cards1">
-<link rel="stylesheet" href="assets/css/community-layout-v2.css?v=20261226-community-layout3">
+<link rel="stylesheet" href="assets/css/community-layout-v2.css?v=20261226-community-layout3"><link rel="stylesheet" href="assets/css/home-feed-v3.css?v=20261226-home-feed1">
 </head>
 <body class="reader-feed-page">
 <header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/voiceoftaade-primary-light.svg?v=20261226-transparent" alt="Voiceoftaade Publications"></a><nav aria-label="Primary navigation"></nav></header>
-<main class="feed-shell">
-<section class="feed-intro"><span class="feed-eyebrow">THE VOICEOFTAADE READING ROOM</span><h1>Ideas worth <em>sharing.</em></h1><p>A home for readers and writers to publish thoughtful notes, longer articles and images ; and discover what others are thinking.</p></section>
-<div class="feed-layout">
-<aside class="feed-left">
-<nav class="feed-side-card feed-nav-card" aria-label="Reading room feeds">
-<button class="feed-nav active" data-feed-filter="for-you" type="button">All posts</button>
-<button class="feed-nav" data-feed-filter="following" type="button">♡ Following</button>
-<button class="feed-nav" data-feed-filter="latest" type="button">◷ Latest</button>
-</nav>
-<div class="feed-side-card"><span class="feed-side-label">OUR COMMUNITY</span><p>Bring curiosity, generosity and a point of view. Share what you are reading, learning, or an idea worth discussing.</p><a href="events.html">Explore reader events →</a></div>
-</aside>
-<section class="feed-main">
+<main class="feed-shell home-feed-shell">
+<header class="home-feed-heading">
+<div><span class="feed-eyebrow">VOICEOFTAADE PUBLICATIONS</span><h1>Home</h1><p>Ideas worth reading, voices worth discovering.</p></div>
+<a class="home-profile-link" id="homeProfileLink" href="account.html" aria-label="Open your reader profile"><span id="homeProfileAvatar">V</span></a>
+</header>
+<section class="home-feed-controls" aria-label="Home feed filters">
+<div class="home-feed-tabs" role="group" aria-label="Choose your feed">
+<button class="active" data-feed-filter="for-you" type="button">For you</button>
+<button data-feed-filter="following" type="button">Following</button>
+<button data-feed-filter="latest" type="button">Latest</button>
+</div>
+<button type="button" id="refreshFeed" class="feed-refresh">Find new posts <span aria-hidden="true">↻</span></button>
+</section>
+<section class="home-composer-prompt">
+<div class="composer-avatar" id="homeComposerAvatar">V</div>
+<button type="button" id="openPostComposer" aria-controls="postComposer" aria-expanded="false"><span id="homeComposerPrompt">Share a thought, a link or a moment…</span><strong>Write</strong></button>
+</section>
 <section class="composer-card" id="postComposer" aria-labelledby="composerHeading" hidden>
 <div class="composer-top"><div class="composer-avatar" id="composerAvatar">V</div><div><strong id="composerGreeting">Join the conversation</strong><span id="composerHeading">What would you like to publish today?</span></div><button type="button" class="composer-close" id="closePostComposer" aria-label="Close composer">×</button></div>
 <form id="postForm">
@@ -74,26 +79,29 @@
 <p id="postFeedback" class="feed-feedback" role="status" aria-live="polite"></p>
 </form>
 </section>
-<section class="reader-stories-panel" aria-labelledby="readerStoriesHeading"><div class="reader-stories-heading"><div><span class="feed-eyebrow">RECENT READER UPDATES</span><h2 id="readerStoriesHeading">Reader updates</h2></div><span class="reader-stories-note">Recent voices from the community</span></div><div id="readerStories" class="reader-stories" aria-live="polite"><p class="feed-muted">Finding recent reader updates…</p></div></section>
-<div class="feed-toolbar"><div><span class="feed-eyebrow">THE COMMUNITY</span><h2 id="feedHeading">For you</h2></div><button id="refreshFeed" class="feed-refresh" type="button">↻ Refresh</button></div>
+<div class="feed-toolbar"><div><span class="feed-eyebrow">YOUR READING FEED</span><h2 id="feedHeading">For you</h2></div><span id="feedRefreshHint" class="feed-refresh-hint">Fresh perspectives from across the network</span></div>
 <div id="feedPosts" class="feed-post-list" aria-live="polite"><p class="feed-loading">Gathering reader voices…</p></div>
 <button id="loadMorePosts" class="feed-load-more" type="button" hidden>Load more posts</button>
-</section>
-<aside class="feed-right">
-<div class="feed-side-card"><span class="feed-side-label">DISCOVER READERS</span><h3>Good ideas travel.</h3><p>Find readers to follow and see more of what they are thinking about.</p><div id="suggestedReaders" class="suggested-readers"></div></div>
-<div class="feed-side-card"><span class="feed-side-label">UP NEXT</span><h3>Gather around a good book.</h3><p>Join reading circles and author conversations.</p><a href="events.html">Browse events →</a></div>
-</aside>
-</div>
 </main>
-<nav class="community-bottom-nav" aria-label="Main navigation">
-<a href="index.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a>
-<a href="books.html"><svg viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H21v18H5.5A2.5 2.5 0 0 1 3 18.5z"/><path d="M3 18.5A2.5 2.5 0 0 1 5.5 16H21"/></svg><span>Read</span></a>
-<a href="community.html" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 7 0 0 1 14 0v1z"/><path d="M17 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 4 5"/></svg><span>Community</span></a>
-<a href="messages.html"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.7a9 9 0 0 1-.9-4.3A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg><span>Chat</span></a>
-<a href="activity.html"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Activity</span></a>
-</nav>
-<button type="button" class="feed-compose-fab" id="openPostComposer" aria-label="Create a post" aria-controls="postComposer" aria-expanded="false"><span aria-hidden="true">+</span></button>
 <div class="echo-dialog" id="echoDialog" hidden role="dialog" aria-modal="true" aria-labelledby="echoDialogTitle"><div class="echo-dialog-card"><span class="feed-eyebrow">PASS THE IDEA ALONG</span><h2 id="echoDialogTitle">Echo this post</h2><p>Add your own thought, or share the post as it is.</p><label for="echoCommentary">Your note <span>(optional)</span></label><textarea id="echoCommentary" maxlength="1000" rows="4" placeholder="What would you like to add to this conversation?"></textarea><div class="echo-dialog-actions"><button type="button" class="echo-quiet" id="cancelEchoButton">Cancel</button><button type="button" class="echo-quiet" id="echoOnlyButton">Echo only</button><button type="button" class="echo-primary" id="echoWithTextButton">Echo with text</button></div></div></div>
+<div class="image-editor-modal" id="imageEditorModal" hidden>
+<div class="image-editor-backdrop" data-close-image-editor></div>
+<section class="image-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="imageEditorTitle">
+<header><div><span class="feed-eyebrow">IMAGE STUDIO</span><h2 id="imageEditorTitle">Adjust your image</h2></div><button type="button" id="closeImageEditor" aria-label="Close image editor">×</button></header>
+<div class="image-editor-preview-wrap" id="imageEditorPreviewWrap"><img id="imageEditorPreview" alt="Image editing preview"></div>
+<div class="image-editor-controls">
+<label>Filter<select id="imageFilter"><option value="none">Original</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="vivid">Vivid</option><option value="fade">Soft fade</option></select></label>\n<div class="image-crop-position"><label>Horizontal crop <output id="cropXValue">0%</output><input id="imageCropX" type="range" min="-50" max="50" value="0"></label><label>Vertical crop <output id="cropYValue">0%</output><input id="imageCropY" type="range" min="-50" max="50" value="0"></label></div>
+<label>Crop shape<select id="imageCropRatio"><option value="original">Original</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="16:9">Landscape · 16:9</option></select></label>
+<div class="image-adjust-grid">
+<label>Brightness <output id="brightnessValue">100%</output><input id="imageBrightness" type="range" min="60" max="150" value="100"></label>
+<label>Contrast <output id="contrastValue">100%</output><input id="imageContrast" type="range" min="60" max="150" value="100"></label>
+<label>Colour <output id="saturationValue">100%</output><input id="imageSaturation" type="range" min="0" max="180" value="100"></label>
+</div>
+<div class="image-transform-actions"><button type="button" id="rotateImageButton">↻ Rotate</button><button type="button" id="flipImageButton">⇋ Flip</button><button type="button" id="resetImageEdits">Reset edits</button></div>
+</div>
+<footer><button type="button" id="cancelImageEdits">Cancel</button><button type="button" id="applyImageEdits">Apply edits</button></footer>
+</section>
+</div>
 <div class="image-editor-modal" id="imageEditorModal" hidden>
 <div class="image-editor-backdrop" data-close-image-editor></div>
 <section class="image-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="imageEditorTitle">
@@ -114,7 +122,7 @@
 </div>
 <dialog id="postAnalyticsDialog" class="post-analytics-dialog" aria-labelledby="postAnalyticsTitle"><header><div><span class="feed-side-label">CREATOR STUDIO</span><h2 id="postAnalyticsTitle">Post performance</h2></div><button type="button" id="closePostAnalytics" aria-label="Close analytics">×</button></header><div id="postAnalyticsContent"><p class="analytics-loading">Select a post to inspect its performance.</p></div></dialog><footer class="site-footer"><p>© <span id="year"></span> Voiceoftaade Publications · Read · Reflect · Connect.</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/reader-feed.js?v=20261226-photo-feed2"></script>
+<script src="assets/js/reader-feed.js?v=20261226-home-feed1"></script>
 <script src="assets/js/app-nav.js?v=20261221-signout1" defer></script>
 <script src="assets/js/site-announcement.js?v=20261226-announcement1" defer></script>
 </body></html>
