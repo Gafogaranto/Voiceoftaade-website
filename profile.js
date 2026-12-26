@@ -1,12 +1,18 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),db=window.supabase?.createClient("https://qnnmbngxunmjerpeoxrr.supabase.co","sb_publishable_S2_edmXWLvlB4P5Pyr-hDg_JLnP0F67"),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),first=v=>Array.isArray(v)?v[0]:v,date=v=>v?new Date(v).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"—";let uid=new URLSearchParams(location.search).get("id");
-let user=null,following=false,profileData=null;
+let user=null,following=false,profileData=null,profilePostsCache=[],readerRecommendationsCache=[];
 const journalNames={"chapter-0":"Perspective","chapter-1":"Stillness","chapter-2":"Discipline","chapter-3":"Wisdom Over Noise","chapter-4":"Time","chapter-5":"Love Without Losing Yourself","chapter-6":"Marriage","chapter-7":"Boundaries","chapter-8":"Loyalty","chapter-9":"Forgiveness","chapter-10":"Laziness and Spiritual Disconnection","chapter-11":"Fear","chapter-12":"Dream","chapter-13":"Failure","chapter-14":"Humility","chapter-15":"Likes and Validation","chapter-16":"Faking and Authenticity","chapter-17":"The Soft Life","chapter-18":"The Hustle","chapter-19":"Mental Peace"};
 function feedback(s){$("profileFeedback").textContent=s;}
 function withTimeout(promise,label,ms=12000){let timer;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please check your connection and try again.")),ms);})]).finally(()=>clearTimeout(timer));}
 function showProfileError(error){const message=error?.message||"A connection problem interrupted this profile."; $("profileName").textContent="Reader profile unavailable";feedback(message+" You can retry now.");$("profilePosts").innerHTML='<div class="profile-empty-card"><span>↻</span><h3>We could not load this profile.</h3><p>Your reader data has not been changed. Try the connection again.</p><button type="button" id="retryReaderProfile">Try again</button></div>';$("retryReaderProfile")?.addEventListener("click",()=>location.reload());["publicFavouriteBooks","publicFavourites","publicSaved","publicBookRecommendations","publicReaderRecommendations","publicReadingActivity"].forEach(id=>{const node=$(id);if(node)node.innerHTML='<p class="profile-empty">This section could not be loaded. Refresh to retry.</p>';});}
 function tab(name){document.querySelectorAll("[data-profile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.profileTab===name));document.querySelectorAll("[data-profile-panel]").forEach(p=>{p.hidden=p.dataset.profilePanel!==name;p.classList.toggle("active",!p.hidden);});}
 document.querySelectorAll("[data-profile-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.profileTab)));
+const creatorStatsDialog=$("creatorStatsDialog"),recommendationsDialog=$("recommendationsDialog");
+document.querySelectorAll("[data-close-profile-dialog]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.closeProfileDialog).close()));
+creatorStatsDialog.addEventListener("click",e=>{if(e.target===creatorStatsDialog)creatorStatsDialog.close();});
+recommendationsDialog.addEventListener("click",e=>{if(e.target===recommendationsDialog)recommendationsDialog.close();});
+$("creatorStatsFeature").addEventListener("click",async()=>{if(user?.id!==uid)return;if(!creatorStatsDialog.open)creatorStatsDialog.showModal();await loadProfileInsights(profilePostsCache);});
+$("profileRecommendationsFeature").addEventListener("click",async()=>{if(!recommendationsDialog.open)recommendationsDialog.showModal();await loadProfileRecommendations();});
 $("profileMenuButton").addEventListener("click",()=>{const m=$("profileMenu");m.hidden=!m.hidden;$("profileMenuButton").setAttribute("aria-expanded",String(!m.hidden));});
 const followDialog=$("followListDialog"),followListItems=$("followListItems");
 $("followersLink").addEventListener("click",()=>openFollowList("followers"));
@@ -56,30 +62,28 @@ async function init(){
  $("aboutSince").textContent=date(p.created_at);
  $("aboutProfession").textContent=p.profession||"Not shared";$("aboutEducation").textContent=p.education||"Not shared";$("aboutCity").textContent=p.city||"Not shared";$("aboutCountry").textContent=p.country||"Not shared";$("aboutGenres").textContent=p.favourite_genres||"Not shared";$("aboutCurrentlyReading").textContent=p.currently_reading||"Not shared";$("aboutQuote").textContent=p.favourite_quote||"Not shared";
  if(p.website_url){let u=p.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.website_url;$("aboutWebsite").replaceChildren(a);}else $("aboutWebsite").textContent="Not shared";
- const [counts,posts,replies,likes,activity,bookItems,readerRecs,subscriptionCounts]=await withTimeout(Promise.all([
+ const [counts,posts,replies,likes,readerRecs,subscriptionCounts]=await withTimeout(Promise.all([
   db.rpc("get_reader_follow_counts",{target_user_id:uid}),
   db.from("reader_feed_posts").select("id,title,body,visibility,created_at,post_type,image_path,caption").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
-  db.from("reader_feed_comments").select("id,body,created_at,reader_feed_posts(title,visibility,author_id)").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
+  db.from("reader_feed_comments").select("id,body,created_at,reader_feed_posts(id,title,visibility,author_id)").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
   db.from("reader_feed_likes").select("post_id,created_at,reader_feed_posts!inner(id,title,body,visibility,author_id,post_type,image_path,caption)").eq("user_id",uid).order("created_at",{ascending:false}).limit(40),
-  db.rpc("get_reader_public_activity",{target_user_id:uid}),
-  db.from("reader_profile_books").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
-  db.from("reader_profile_recommendations").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
+  db.from("reader_profile_recommendations").select("id,recommended_user_id,note,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(20),
   db.rpc("get_reader_creator_subscription_counts",{target_creator_id:uid})
- ]),"Reader activity and collections",14000).catch(error=>{
-  feedback("Your profile loaded, but some activity is temporarily unavailable: "+error.message);
+ ]),"Reader profile and publishing",14000).catch(error=>{
+  feedback("Some profile sections are temporarily unavailable: "+error.message);
   const empty={data:[],error};
-  return [empty,empty,empty,empty,empty,empty,empty,empty];
+  return [empty,empty,empty,empty,empty,empty];
  });
- const pubPosts=(posts.data||[]).map(x=>({...x,id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
+ const pubPosts=(posts.data||[]).map(x=>({...x,id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Home"}));
  const pubReplies=(replies.data||[]).filter(x=>!!first(x.reader_feed_posts)).map(x=>({id:x.id,kind:"Reply",text:x.body,created_at:x.created_at,community:"Reader conversation",parent:first(x.reader_feed_posts)}));
- const likedPosts=(likes.data||[]).map(x=>({...first(x.reader_feed_posts),liked_at:x.created_at}))
-  .filter(post=>post?.id&&(post.visibility==="public"||user?.id===uid));
+ const likedPosts=(likes.data||[]).map(x=>({...first(x.reader_feed_posts),liked_at:x.created_at})).filter(post=>!!post?.id);
  const imagePosts=[...new Map([...pubPosts,...likedPosts].filter(post=>post.image_path).map(post=>[post.id,post])).values()];
  await Promise.all(imagePosts.map(async post=>{
   const image=await db.storage.from("reader-feed-images").createSignedUrl(post.image_path,3600);
   post.image_url=image.error?null:image.data?.signedUrl||null;
  }));
- const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ profilePostsCache=pubPosts;
+ readerRecommendationsCache=readerRecs.data||[];
  const followerTotal=Number(counts.data?.[0]?.followers||0),followingTotal=Number(counts.data?.[0]?.following||0),sc=first(subscriptionCounts.data)||{},subscriberTotal=Number(sc.total_subscribers||0);
  $("followersCount").textContent=followerTotal;
  $("followingCount").textContent=followingTotal;
@@ -88,41 +92,25 @@ async function init(){
  $("postCountLabel").textContent=pubPosts.length+" posts";
  $("replyCountLabel").textContent=pubReplies.length+" replies";
  $("likeCountLabel").textContent=likedPosts.length+" liked posts";
- $("activityCountLabel").textContent=contributions.length+" recent contributions";
  $("profileCreatorStatsMeta").textContent=subscriberTotal.toLocaleString()+" subscribers · "+followerTotal.toLocaleString()+" followers · "+pubPosts.length.toLocaleString()+" posts";
- const bookRows=bookItems.data||[],readerRows=(readerRecs.data||[]).slice(0,12);
- const publicBookRecommendations=bookRows.filter(x=>x.item_type==="recommendation").length;
- $("profileRecommendationsMeta").textContent=publicBookRecommendations.toLocaleString()+" book recommendations · "+readerRows.length.toLocaleString()+" reader recommendations";
+ $("profileRecommendationsMeta").textContent=readerRecommendationsCache.length.toLocaleString()+" recommended writers · "+(user?.id===uid?"your subscribed channels":"creator recommendations");
+ const postHref=id=>"community.html?post="+encodeURIComponent(id)+"#post-"+encodeURIComponent(id);
  const renderTimelineItem=(item,kind)=>{
   const isPost=kind==="Post"||kind==="Liked post";
+  const originalId=isPost?item.id:item.parent?.id;
   const image=isPost&&item.image_url?'<figure class="profile-post-media"><img src="'+esc(item.image_url)+'" alt="'+esc(item.caption||item.title||"Reader image")+'" loading="lazy"><figcaption>'+(item.title?'<strong>'+esc(item.title)+'</strong>':"")+(item.caption||item.body?'<p>'+esc(item.caption||item.body)+'</p>':"")+'</figcaption></figure>':"";
   const body=isPost?(item.image_url?"":(item.title?item.title+"\n":"")+String(item.body||"")):String(item.text||item.body||"");
   const text=body?'<p>'+esc(body)+'</p>':"";
   const metaDate=kind==="Liked post"?(item.liked_at||item.created_at):item.created_at;
-  return '<article class="profile-post '+(image?"profile-post-has-image":"")+'"><div class="post-meta"><span class="post-kind">'+esc(kind)+'</span><span>'+esc(item.community||"Voiceoftaade Reading Room")+'</span><time>'+esc(date(metaDate))+'</time></div>'+image+(!image?text:"")+'</article>';
+  const originalLink=originalId?'<a class="profile-post-original-link" href="'+postHref(originalId)+'">View original post <span aria-hidden="true">↗</span></a>':"";
+  return '<article class="profile-post '+(image?"profile-post-has-image":"")+'"><div class="post-meta"><span class="post-kind">'+esc(kind)+'</span><span>'+esc(item.community||"Voiceoftaade Home")+'</span><time>'+esc(date(metaDate))+'</time></div>'+image+(!image?text:"")+originalLink+'</article>';
  };
- $("profilePosts").innerHTML=pubPosts.length?pubPosts.map(post=>renderTimelineItem(post,"Post")).join(""):'<div class="profile-empty-card"><span>V</span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
+ $("profilePosts").innerHTML=pubPosts.length?pubPosts.map(post=>renderTimelineItem(post,"Post")).join(""):'<div class="profile-empty-card"><span>V</span><h3>No posts yet</h3><p>When this reader publishes, their writing will appear here.</p></div>';
  $("profileReplies").innerHTML=pubReplies.length?pubReplies.map(reply=>renderTimelineItem(reply,"Reply")).join(""):'<div class="profile-empty-card"><span>↩</span><h3>No replies yet</h3><p>Thoughtful responses from this reader will appear here.</p></div>';
  $("profileLikes").innerHTML=likedPosts.length?likedPosts.map(post=>renderTimelineItem(post,"Liked post")).join(""):'<div class="profile-empty-card"><span>♡</span><h3>No liked posts to show</h3><p>Posts this reader likes and is allowed to view will appear here.</p></div>';
- $("profileActivityPosts").innerHTML=contributions.length?contributions.map(item=>renderTimelineItem(item,item.kind)).join(""):'<div class="profile-empty-card"><span>V</span><h3>No recent activity yet</h3><p>Posts and replies from this reader will appear here.</p></div>';
-  const a=first(activity.data)||{};
- const renderCollection=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,16).map(x=>'<div class="collection-row"><span>▤</span><strong>'+esc(journalNames[x.journal_id]||x.journal_id||"Reading entry")+'</strong><small>'+esc(date(x.created_at||x.last_read_at))+'</small></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
- renderCollection("publicFavourites",privacy.favourites_visibility==="private"&&user?.id!==uid?null:a.favourites);
- renderCollection("publicSaved",privacy.saved_collections_visibility==="private"&&user?.id!==uid?null:a.saved);
- const favouriteBooksVisible=privacy.favourite_books_visibility!=="private"||user?.id===uid,recommendationsVisible=privacy.recommendations_visibility!=="private"||user?.id===uid;
- const renderBooks=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,20).map(x=>'<div class="collection-row"><span>▤</span><div><strong>'+esc(x.book_title)+'</strong><small>'+esc(x.book_author||"")+'</small>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+(x.book_url?'<a href="'+esc(x.book_url)+'" target="_blank" rel="noopener noreferrer">View book</a>':"")+'</div></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
- renderBooks("publicFavouriteBooks",favouriteBooksVisible?bookRows.filter(x=>x.item_type==="favourite"):null);
- renderBooks("publicBookRecommendations",recommendationsVisible?bookRows.filter(x=>x.item_type==="recommendation"):null);
- const readerCards=await withTimeout(Promise.all(readerRows.map(async x=>{const r=await db.rpc("get_public_reader_profile_card",{target_user_id:x.recommended_user_id});const p=first(r.data);return {...x,profile:p};})),"Reader recommendations",8000).catch(()=>[]);
- $("profileRecommendationAvatars").innerHTML=readerCards.filter(x=>x.profile?.id).slice(0,4).map(x=>'<span class="profile-recommendation-avatar">'+(x.profile.avatar_url?'<img src="'+esc(x.profile.avatar_url)+'" alt="">':esc((x.profile.display_name||"R").slice(0,1)))+'</span>').join("");
- $("publicReaderRecommendations").innerHTML=readerCards.length?readerCards.filter(x=>x.profile?.id).map(x=>'<div class="collection-row"><span>♧</span><div><strong><a href="profile.html?id='+encodeURIComponent(x.profile.id)+'">'+esc(x.profile.display_name||"Reader")+'</a></strong>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+'</div></div>').join(""):'<p class="profile-empty">No reader recommendations shared yet.</p>';
- const reading=privacy.reading_activity_visibility==="private"&&user?.id!==uid?null:a.reading_activity;
- renderCollection("publicReadingActivity",Array.isArray(reading)?reading.map(x=>({...x,created_at:x.last_read_at, journal_id:x.journal_id+" · "+Math.round(Number(x.progress_percent)||0)+"% read"})):null);
- const milestones=[];const journals=new Set((reading||[]).map(x=>x.journal_id));if(journals.size>=1)milestones.push("First reflection");if(journals.size>=5)milestones.push("Five journeys");if(contributions.length>=1)milestones.push("Community voice");if(contributions.length>=5)milestones.push("Conversation builder");
- $("readerMilestones").innerHTML=milestones.length?milestones.map(x=>'<span class="milestone-pill"> '+esc(x)+'</span>').join(""):'<p class="profile-empty">Milestones will appear as this reader participates.</p>';
  bindProfileActions(privacy);
  if(user?.id&&user.id!==uid)db.rpc("track_reader_profile_view",{target_profile_id:uid}).then(r=>{if(r.error)console.warn("Profile view was not recorded:",r.error.message);}).catch(()=>{});
- if(user?.id===uid){$("insightsTab").hidden=false;await loadProfileInsights(pubPosts);}
+ 
 }
 async function loadProfileInsights(posts){
  const root=$("profileInsights");if(!root)return;
@@ -179,11 +167,10 @@ async function openFollowList(direction){
 }
 async function bindProfileActions(privacy){
  const own=!!user&&user.id===uid;
- $("editProfileMenu").hidden=!own;
  $("editProfileAction").hidden=!own;
  $("shareProfileAction").hidden=false;
  $("settingsMenu").hidden=!own;
- 
+ $("creatorStatsFeature").hidden=!own;
  if(own){
   $("followButton").hidden=true;
   $("messageRequestButton").hidden=true;
@@ -204,10 +191,45 @@ async function bindProfileActions(privacy){
  }
  $("shareProfileButton").onclick=shareProfile;
  $("shareProfileAction").onclick=shareProfile;
- $("creatorStatsFeature").onclick=()=>tab(own?"insights":"activity");
- $("profileRecommendationsFeature").onclick=()=>tab("books");
  $("reportProfileButton").onclick=reportProfile;
  $("blockProfileButton").onclick=blockProfile;
+}
+async function loadProfileRecommendations(){
+ const recommended=$("recommendedWritersList"),subscriptions=$("creatorSubscriptionsList");
+ if(!recommended||!subscriptions)return;
+ recommended.innerHTML='<p class="profile-empty">Loading recommended writers…</p>';
+ subscriptions.innerHTML='<p class="profile-empty">Loading subscriptions…</p>';
+ const own=user?.id===uid;
+ const writerCards=await withTimeout(Promise.all(readerRecommendationsCache.map(async item=>{
+  const result=await db.rpc("get_public_reader_profile_card",{target_user_id:item.recommended_user_id});
+  return {...item,profile:first(result.data)};
+ })),"Recommended writers",9000).catch(()=>[]);
+ const visibleWriters=writerCards.filter(item=>item.profile?.id);
+ $("recommendedWritersCount").textContent=visibleWriters.length;
+ recommended.innerHTML=visibleWriters.length?visibleWriters.map(item=>{
+  const p=item.profile,avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"R").slice(0,1).toUpperCase());
+  return '<a class="profile-overlay-reader" href="profile.html?id='+encodeURIComponent(p.id)+'"><span class="profile-overlay-avatar">'+avatar+'</span><span><strong>'+esc(p.display_name||"Voiceoftaade reader")+'</strong><small>'+esc(item.note||p.bio||"Recommended writer")+'</small></span><span aria-hidden="true">↗</span></a>';
+ }).join(""):'<p class="profile-empty">No writer recommendations have been added yet.</p>';
+ if(!own){
+  $("creatorSubscriptionsCount").textContent="Private";
+  subscriptions.innerHTML='<p class="profile-empty">This reader has not made their subscriptions public.</p>';
+  return;
+ }
+ const result=await db.from("reader_creator_subscriptions").select("creator_id,tier,created_at").eq("subscriber_id",user.id).eq("status","active").order("created_at",{ascending:false}).limit(100);
+ if(result.error){
+  subscriptions.innerHTML='<p class="profile-empty">Subscriptions could not be loaded: '+esc(result.error.message)+'</p>';
+  return;
+ }
+ const cards=await withTimeout(Promise.all((result.data||[]).map(async item=>{
+  const profileResult=await db.rpc("get_public_reader_profile_card",{target_user_id:item.creator_id});
+  return {...item,profile:first(profileResult.data)};
+ })),"Creator subscriptions",9000).catch(()=>[]);
+ const visible=cards.filter(item=>item.profile?.id);
+ $("creatorSubscriptionsCount").textContent=visible.length;
+ subscriptions.innerHTML=visible.length?visible.map(item=>{
+  const p=item.profile,avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"R").slice(0,1).toUpperCase());
+  return '<a class="profile-overlay-reader" href="profile.html?id='+encodeURIComponent(p.id)+'"><span class="profile-overlay-avatar">'+avatar+'</span><span><strong>'+esc(p.display_name||"Voiceoftaade reader")+'</strong><small>'+esc(item.tier==="paid"?"Paid subscription":"Free subscription")+'</small></span><span aria-hidden="true">↗</span></a>';
+ }).join(""):'<p class="profile-empty">You have not subscribed to any creators yet.</p>';
 }
 async function requestMessage(){if(!user){location.href="account.html";return;}const r=await db.rpc("request_reader_message",{target_user_id:uid,initial_message:null});if(r.error){feedback(r.error.message);return;}feedback("Message request sent. You can chat when this reader accepts.");$("messageRequestButton").disabled=true;$("messageRequestButton").textContent="Request sent";}
 async function toggleFollow(){
