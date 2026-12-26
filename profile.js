@@ -56,12 +56,25 @@ async function init(){
  $("profileBio").textContent=p.bio||"A reader in the Voiceoftaade community.";
  $("profileAvatar").innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"V").slice(0,1).toUpperCase());
  if(p.cover_url){try{const u=new URL(p.cover_url,location.origin);if(["https:","http:"].includes(u.protocol))$("profileCover").style.backgroundImage='linear-gradient(90deg,#092e25aa,#092e2522),url("'+u.href+'")';}catch(_){}}
- $("aboutBio").textContent=p.bio||"This reader has not added an introduction yet.";
- $("aboutLocation").textContent=p.location||"Not shared";
- $("aboutInterests").textContent=p.reading_interests||"Not shared";
- $("aboutSince").textContent=date(p.created_at);
- $("aboutProfession").textContent=p.profession||"Not shared";$("aboutEducation").textContent=p.education||"Not shared";$("aboutCity").textContent=p.city||"Not shared";$("aboutCountry").textContent=p.country||"Not shared";$("aboutGenres").textContent=p.favourite_genres||"Not shared";$("aboutCurrentlyReading").textContent=p.currently_reading||"Not shared";$("aboutQuote").textContent=p.favourite_quote||"Not shared";
- if(p.website_url){let u=p.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.website_url;$("aboutWebsite").replaceChildren(a);}else $("aboutWebsite").textContent="Not shared";
+ /* The current Substack-style profile layout has no legacy About detail nodes.
+    Keep this section optional so a layout refresh cannot abort the entire profile render. */
+ const setOptionalText=(id,value)=>{const node=$(id);if(node)node.textContent=value;};
+ setOptionalText("aboutBio",p.bio||"This reader has not added an introduction yet.");
+ setOptionalText("aboutLocation",p.location||"Not shared");
+ setOptionalText("aboutInterests",p.reading_interests||"Not shared");
+ setOptionalText("aboutSince",date(p.created_at));
+ setOptionalText("aboutProfession",p.profession||"Not shared");
+ setOptionalText("aboutEducation",p.education||"Not shared");
+ setOptionalText("aboutCity",p.city||"Not shared");
+ setOptionalText("aboutCountry",p.country||"Not shared");
+ setOptionalText("aboutGenres",p.favourite_genres||"Not shared");
+ setOptionalText("aboutCurrentlyReading",p.currently_reading||"Not shared");
+ setOptionalText("aboutQuote",p.favourite_quote||"Not shared");
+ const aboutWebsite=$("aboutWebsite");
+ if(aboutWebsite){
+  if(p.website_url){let u=p.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.website_url;aboutWebsite.replaceChildren(a);}
+  else aboutWebsite.textContent="Not shared";
+ }
  const [counts,posts,replies,likes,readerRecs,subscriptionCounts]=await withTimeout(Promise.all([
   db.rpc("get_reader_follow_counts",{target_user_id:uid}),
   db.from("reader_feed_posts").select("id,title,body,visibility,created_at,post_type,image_path,caption").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
