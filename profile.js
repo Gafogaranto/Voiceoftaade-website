@@ -118,10 +118,16 @@ async function loadProfileInsights(posts){
  root.innerHTML='<p class="profile-empty">Gathering your creator statistics…</p>';
  const [profileResult,rows]=await Promise.all([
   db.rpc("get_reader_profile_insights",{target_profile_id:uid}),
-  Promise.all(list.map(async post=>{const r=await db.rpc("get_reader_feed_post_analytics",{target_post_id:post.id});return{post,analytics:!r.error&&Array.isArray(r.data)?r.data[0]:null};}))
+  Promise.all(list.map(async post=>{
+   const [analytics,conversions]=await Promise.all([
+    db.rpc("get_reader_feed_post_analytics",{target_post_id:post.id}),
+    db.rpc("get_reader_feed_post_subscription_attribution",{target_post_id:post.id})
+   ]);
+   return {post,analytics:!analytics.error&&Array.isArray(analytics.data)?analytics.data[0]:null,newSubscribers:conversions.error?0:Number(conversions.data||0)};
+  }))
  ]);
  const profileStats=profileResult.error?{}:(profileResult.data||{});
- const totals=rows.reduce((a,x)=>{const v=x.analytics||{};a.impressions+=Number(v.total_impressions||0);a.viewers+=Number(v.unique_viewers||0);a.clicks+=Number(v.outbound_clicks||0);a.shares+=Number(v.shares||0);return a;},{impressions:0,viewers:0,clicks:0,shares:0});
+ const totals=rows.reduce((a,x)=>{const v=x.analytics||{};a.impressions+=Number(v.total_impressions||0);a.viewers+=Number(v.unique_viewers||0);a.clicks+=Number(v.outbound_clicks||0);a.shares+=Number(v.shares||0);a.newSubscribers+=Number(x.newSubscribers||0);return a;},{impressions:0,viewers:0,clicks:0,shares:0,newSubscribers:0});
  const viewerRows=Array.isArray(profileStats.recent_viewers)?profileStats.recent_viewers:[];
  const subscriberRows=Array.isArray(profileStats.subscribers)?profileStats.subscribers:[];
  const fmtDate=v=>v?new Date(v).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
