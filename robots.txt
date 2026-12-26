@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Site pages require authentication and are marked noindex.
-# No public content sitemap is published while access remains sign-in only.
+Sitemap: https://gafogaranto.github.io/Voiceoftaade-website/sitemap.xml
