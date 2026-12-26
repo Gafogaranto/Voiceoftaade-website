@@ -8,7 +8,7 @@ const avatar=(p,name)=>p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':
 const profile=async id=>{if(profileCache.has(id))return profileCache.get(id);const r=await db.rpc("get_public_reader_profile",{target_user_id:id});const p=first(r.data)||{};profileCache.set(id,p);return p;};
 const showModal=id=>$(id).hidden=false,hideModal=id=>$(id).hidden=true;
 const threadKey=t=>t.type+":"+t.id;
-function switchView(view){document.querySelectorAll(".rail-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".sidebar-view").forEach(n=>n.hidden=true);const target=$("sidebar"+view[0].toUpperCase()+view.slice(1));if(target)target.hidden=false;closeChatInfo();if(view!=="chats"&&view!=="groups"){$("messengerApp").classList.remove("mobile-chat-open");}}
+function switchView(view){document.querySelectorAll(".rail-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".sidebar-view").forEach(n=>n.hidden=true);const target=$("sidebar"+view[0].toUpperCase()+view.slice(1));if(target)target.hidden=false;closeChatInfo();if(view!=="chats"&&view!=="groups"&&view!=="channels"){$("messengerApp").classList.remove("mobile-chat-open");}}
 async function init(){
  if(!db){say("Messaging is unavailable. Please refresh.",true);return;}
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
@@ -16,6 +16,8 @@ async function init(){
  $("myProfileLink").href="profile.html?id="+encodeURIComponent(user.id);
  const me=await profile(user.id);$("myProfileLink").innerHTML=avatar(me,me.display_name);
  bindUI();await loadAll();
+ const requestedView=new URLSearchParams(location.search).get("view");
+ if(["chats","groups","channels","requests"].includes(requestedView))switchView(requestedView);
  db.auth.onAuthStateChange((_e,s)=>{if(!s?.user)location.href="account.html";});
  const deep=new URLSearchParams(location.search).get("conversation");if(deep){const t=threads.find(x=>x.type==="direct"&&x.id===deep);if(t)openThread(t);}
 }
@@ -47,7 +49,7 @@ async function loadAll(){await Promise.all([loadThreads(),loadRequests()]);}
 async function loadThreads(){
  const [directRes,memberRes]=await Promise.all([
   db.from("reader_conversations").select("id,user_one,user_two,created_at").or("user_one.eq."+user.id+",user_two.eq."+user.id).order("created_at",{ascending:false}),
-  db.from("reader_chat_group_members").select("group_id,role,last_read_at,reader_chat_groups(id,name,description,avatar_url,updated_at,status)").eq("user_id",user.id)
+  db.from("reader_chat_group_members").select("group_id,role,last_read_at,reader_chat_groups(id,name,description,avatar_url,updated_at,status,channel_type,creator_id)").eq("user_id",user.id)
  ]);
  if(directRes.error)say(directRes.error.message,true);
  const direct=directRes.data||[],members=(memberRes.data||[]).filter(x=>first(x.reader_chat_groups)?.status==="active");
@@ -65,7 +67,7 @@ async function loadThreads(){
  const groupRows=members.map(m=>{const g=first(m.reader_chat_groups);return{type:"group",id:g.id,group:g,role:m.role,last_read_at:m.last_read_at,last:latestGroup.get(g.id),unread:0,pref:prefMap.get("group:"+g.id)||{}};});
  groupRows.forEach(t=>{t.unread=(groupMessages.data||[]).filter(m=>m.group_id===t.id&&m.sender_id!==user.id&&(!t.last_read_at||new Date(m.created_at)>new Date(t.last_read_at))).length;});
  threads=[...directRows,...groupRows].sort((a,b)=>Number(b.pref.is_pinned)-Number(a.pref.is_pinned)||new Date(b.last?.created_at||b.created_at||0)-new Date(a.last?.created_at||a.created_at||0));
- renderThreads();renderGroupList();
+ renderThreads();renderGroupList();renderChannels();
 }
 function threadName(t){return t.type==="group"?t.group.name:(t.peer?.display_name||"Voiceoftaade reader");}
 function threadAvatar(t){return t.type==="group"?'<span class="thread-avatar group">♧</span>':'<span class="thread-avatar">'+avatar(t.peer,threadName(t))+'</span>';}
@@ -76,7 +78,8 @@ function renderThreads(){
  $("threadList").innerHTML=rows.length?rows.map(t=>{const preview=t.last?(t.last.deleted_at?"Message deleted":(t.last.sender_id===user.id?"You: ":"")+(t.last.body||t.last.attachment_name||"Attachment")):"Start a conversation";return '<button class="thread-row '+(active&&threadKey(active)===threadKey(t)?"active":"")+'" data-thread="'+esc(t.id)+'" data-type="'+t.type+'">'+threadAvatar(t)+'<span class="thread-copy"><strong>'+esc(threadName(t))+'</strong><small>'+esc(preview)+'</small></span><span class="thread-meta"><time>'+esc(stamp(t.last?.created_at||t.created_at))+'</time>'+(t.pref.is_pinned?'<span class="thread-pin">◆</span>':"")+(t.unread?'<b class="unread-count">'+t.unread+'</b>':"")+'</span></button>';}).join(""):'<div class="empty-list">No chats here yet.</div>';
  $("threadList").querySelectorAll("[data-thread]").forEach(b=>b.addEventListener("click",()=>{const t=threads.find(x=>x.id===b.dataset.thread&&x.type===b.dataset.type);if(t)openThread(t);}));
 }
-function renderGroupList(){$("groupList").innerHTML=threads.filter(t=>t.type==="group").length?threads.filter(t=>t.type==="group").map(t=>'<button class="thread-row" data-group-open="'+t.id+'"><span class="thread-avatar group">♧</span><span class="thread-copy"><strong>'+esc(t.group.name)+'</strong><small>'+esc(t.group.description||"Reader group")+'</small></span></button>').join(""):'<div class="empty-list">You have not joined a reader group yet.</div>';$("groupList").querySelectorAll("[data-group-open]").forEach(b=>b.addEventListener("click",()=>{const t=threads.find(x=>x.type==="group"&&x.id===b.dataset.groupOpen);if(t)openThread(t);}));}
+function renderGroupList(){const rows=threads.filter(t=>t.type==="group"&&t.group.channel_type!=="subscriber");$("groupList").innerHTML=rows.length?rows.map(t=>'<button class="thread-row" data-group-open="'+t.id+'"><span class="thread-avatar group">♧</span><span class="thread-copy"><strong>'+esc(t.group.name)+'</strong><small>'+esc(t.group.description||"Reader group")+'</small></span></button>').join(""):'<div class="empty-list">You have not joined a reader group yet.</div>';$("groupList").querySelectorAll("[data-group-open]").forEach(b=>b.addEventListener("click",()=>{const t=threads.find(x=>x.type==="group"&&x.id===b.dataset.groupOpen);if(t)openThread(t);}));}
+ function renderChannels(){const rows=threads.filter(t=>t.type==="group"&&t.group.channel_type==="subscriber");$("channelList").innerHTML=rows.length?rows.map(t=>'<button class="thread-row" data-channel-open="'+t.id+'"><span class="thread-avatar group">◉</span><span class="thread-copy"><strong>'+esc(t.group.name)+'</strong><small>'+esc(t.group.description||"Creator subscriber channel")+'</small></span><span class="thread-meta"><small>PRIVATE</small></span></button>').join(""):'<div class="empty-list">Your creator channels will appear here when you subscribe to a creator.</div>';$("channelList").querySelectorAll("[data-channel-open]").forEach(b=>b.addEventListener("click",()=>{const t=threads.find(x=>x.type==="group"&&x.id===b.dataset.channelOpen);if(t)openThread(t);}));}
 async function openThread(t){
  active=t;replyTarget=null;$("replyComposerPreview").hidden=true;$("messengerApp").classList.add("mobile-chat-open");$("emptyChat").hidden=true;$("activeChat").hidden=false;$("chatInfoDrawer").hidden=true;
  $("chatTitle").textContent=threadName(t);$("chatPresence").textContent=t.type==="group"?(t.group.description||"Reader group"):"Private conversation";$("chatAvatar").innerHTML=t.type==="group"?"♧":avatar(t.peer,threadName(t));
