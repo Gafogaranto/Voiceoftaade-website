@@ -3,14 +3,30 @@ const db=window.supabase?.createClient("https://qnnmbngxunmjerpeoxrr.supabase.co
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=n=>(String(n||"V").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"V");
 const ago=v=>{const m=Math.floor((Date.now()-new Date(v).getTime())/60000);return m<1?"Just now":m<60?m+"m ago":m<1440?Math.floor(m/60)+"h ago":new Date(v).toLocaleDateString([],{month:"short",day:"numeric"});};
-let user=null,filter="for-you",offset=0,limit=12,hasMore=true,loading=false,profiles=new Map(),liked=new Set(),savedPosts=new Set(),echoedPosts=new Set(),cache=[],selectedBlob=null,selectedName="",previewUrl=null,sourceImage=null,editState={rotation:0,flip:false,brightness:100,contrast:100,saturation:100,ratio:"original",filter:"none",cropX:0,cropY:0};
+const OFFICIAL_CREATOR_ID="70c70f60-5e28-42bd-9054-5077dc2ce27f";\nlet user=null,filter="for-you",offset=0,limit=12,hasMore=true,loading=false,profiles=new Map(),liked=new Set(),savedPosts=new Set(),echoedPosts=new Set(),creatorSubscriptions=new Set(),notInterested=new Set(),rankedFeedItems=[],cache=[],selectedBlob=null,selectedName="",previewUrl=null,sourceImage=null,editState={rotation:0,flip:false,brightness:100,contrast:100,saturation:100,ratio:"original",filter:"none",cropX:0,cropY:0};
 let analyticsObserver=null,analyticsTimers=new Map(),previewCache=new Map(),feedSessionId=null;
 function sessionId(){if(feedSessionId)return feedSessionId;try{feedSessionId=sessionStorage.getItem("vt-feed-session");if(!feedSessionId){feedSessionId=crypto.randomUUID?crypto.randomUUID():"vt-"+Date.now()+"-"+Math.random().toString(36).slice(2);sessionStorage.setItem("vt-feed-session",feedSessionId);}}catch(_){feedSessionId="vt-"+Date.now()+"-"+Math.random().toString(36).slice(2);}return feedSessionId;}
 function eventAttribution(){let source="direct",host=null;try{if(document.referrer){const u=new URL(document.referrer);host=u.hostname.toLowerCase();source=u.hostname===location.hostname?"internal":"external";}}catch(_){}const q=new URLSearchParams(location.search);return{source,host,utm_source:q.get("utm_source"),utm_medium:q.get("utm_medium"),utm_campaign:q.get("utm_campaign")};}
 function trackPostEvent(postId,eventType,linkHost=null){if(!db||!postId)return;const a=eventAttribution();db.rpc("track_reader_feed_post_event",{target_post_id:postId,target_event_type:eventType,target_session_id:sessionId(),target_source_type:a.source,target_referrer_host:a.host,target_link_host:linkHost,target_utm_source:a.utm_source,target_utm_medium:a.utm_medium,target_utm_campaign:a.utm_campaign}).then(r=>{if(r.error)console.warn("Post analytics event was not recorded:",r.error.message);}).catch(()=>{});}
 function observePostImpressions(){if(!("IntersectionObserver" in window))return;if(!analyticsObserver)analyticsObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const id=entry.target.dataset.postId;if(!id)return;if(entry.isIntersecting&&entry.intersectionRatio>=.5){if(!analyticsTimers.has(id)){const timer=setTimeout(()=>{if(entry.target.isConnected&&entry.isIntersecting&&entry.intersectionRatio>=.5)trackPostEvent(id,"impression");analyticsTimers.delete(id);},1000);analyticsTimers.set(id,timer);}}else if(analyticsTimers.has(id)){clearTimeout(analyticsTimers.get(id));analyticsTimers.delete(id);}}),{threshold:[.5]});document.querySelectorAll("#feedPosts [data-post-id]").forEach(node=>analyticsObserver.observe(node));}
 async function hydrateLinkPreviews(root){if(!root)return;const nodes=[...root.querySelectorAll("[data-preview-url]")];await Promise.all(nodes.map(async node=>{const url=node.dataset.previewUrl;if(!url)return;let promise=previewCache.get(url);if(!promise){promise=db.functions.invoke("reader-link-preview",{body:{url}}).then(r=>{if(r.error)throw r.error;return r.data?.preview||null;}).catch(()=>null);previewCache.set(url,promise);}const p=await promise;if(!p)return;node.classList.remove("is-loading");node.innerHTML='<span class="feed-link-preview-mark" aria-hidden="true">↗</span><span class="feed-link-preview-copy"><strong>'+esc(p.title||new URL(url).hostname)+'</strong><small>'+esc(p.description||p.site_name||new URL(url).hostname)+'</small><em>'+esc(p.site_name||new URL(url).hostname)+'</em></span>'+(p.image_url?'<img class="feed-link-preview-image" src="'+esc(p.image_url)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="feed-link-preview-arrow" aria-hidden="true">↗</span>');}));}
-async function openPostAnalytics(postId){const dialog=$("postAnalyticsDialog"),content=$("postAnalyticsContent");if(!dialog||!content)return;content.innerHTML='<p class="analytics-loading">Loading post performance…</p>';dialog.showModal();const [r,attribution]=await Promise.all([db.rpc("get_reader_feed_post_analytics",{target_post_id:postId}),db.rpc("get_reader_feed_post_attribution",{target_post_id:postId})]);if(r.error){content.textContent="Post analytics could not be loaded: "+r.error.message;return;}const a=Array.isArray(r.data)?r.data[0]:r.data,t=Array.isArray(attribution.data)?attribution.data[0]||{}:{};if(!a){content.textContent="No analytics are available for this post yet.";return;}const refs=Array.isArray(a.top_referrers)?a.top_referrers:[],days=Array.isArray(a.daily_impressions)?a.daily_impressions:[],campaigns=Array.isArray(t.top_campaigns)?t.top_campaigns:[],clickHosts=Array.isArray(t.top_link_hosts)?t.top_link_hosts:[];content.innerHTML='<div class="analytics-kpis"><article><strong>'+Number(a.total_impressions||0).toLocaleString()+'</strong><span>Impressions</span></article><article><strong>'+Number(a.unique_viewers||0).toLocaleString()+'</strong><span>Reach · unique viewers</span></article><article><strong>'+Number(a.outbound_clicks||0).toLocaleString()+'</strong><span>Link clicks</span></article><article><strong>'+Number(a.shares||0).toLocaleString()+'</strong><span>Shares</span></article></div><div class="analytics-source-grid"><article><span>Direct / unknown</span><strong>'+Number(a.direct_impressions||0)+'</strong></article><article><span>Inside Voiceoftaade</span><strong>'+Number(a.internal_impressions||0)+'</strong></article><article><span>External referrals</span><strong>'+Number(a.external_impressions||0)+'</strong></article></div><section class="analytics-detail"><h3>Where readers came from</h3>'+(refs.length?refs.map(x=>'<p><span>'+esc(x.host)+'</span><strong>'+Number(x.views||0)+'</strong></p>').join(""):'<p class="analytics-muted">Referral sources will appear as visits are recorded.</p>')+'</section><section class="analytics-detail"><h3>Last 30 days</h3>'+(days.length?days.slice(-14).map(x=>'<p><span>'+esc(new Date(x.day).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</span><strong>'+Number(x.views||0)+'</strong></p>').join(""):'<p class="analytics-muted">Daily impressions will appear here.</p>')+'</section><section class="analytics-detail"><h3>Campaign attribution</h3>'+(campaigns.length?campaigns.map(x=>'<p><span>'+esc([x.source,x.medium,x.campaign].filter(Boolean).join(" / "))+'</span><strong>'+Number(x.visits||0)+'</strong></p>').join(""):'<p class="analytics-muted">No UTM campaign tags have been detected.</p>')+'</section><section class="analytics-detail"><h3>Links readers clicked</h3>'+(clickHosts.length?clickHosts.map(x=>'<p><span>'+esc(x.host)+'</span><strong>'+Number(x.clicks||0)+'</strong></p>').join(""):'<p class="analytics-muted">No outbound link clicks have been recorded.</p>')+'</section><p class="analytics-footnote">An impression is counted after a post is at least 50% visible for one second. Viewers are deduplicated by account or anonymous session. Referrer details depend on what the originating app or browser shares.</p>';}
+async function openPostAnalytics(postId){
+ const dialog=$("postAnalyticsDialog"),content=$("postAnalyticsContent");
+ if(!dialog||!content)return;
+ content.innerHTML='<p class="analytics-loading">Loading post performance…</p>';
+ dialog.showModal();
+ const [r,attribution,conversion]=await Promise.all([
+  db.rpc("get_reader_feed_post_analytics",{target_post_id:postId}),
+  db.rpc("get_reader_feed_post_attribution",{target_post_id:postId}),
+  db.rpc("get_reader_feed_post_subscription_attribution",{target_post_id:postId})
+ ]);
+ if(r.error){content.textContent="Post analytics could not be loaded: "+r.error.message;return;}
+ const a=Array.isArray(r.data)?r.data[0]:r.data,t=Array.isArray(attribution.data)?attribution.data[0]||{}:{};
+ if(!a){content.textContent="No analytics are available for this post yet.";return;}
+ const refs=Array.isArray(a.top_referrers)?a.top_referrers:[],days=Array.isArray(a.daily_impressions)?a.daily_impressions:[],campaigns=Array.isArray(t.top_campaigns)?t.top_campaigns:[],clickHosts=Array.isArray(t.top_link_hosts)?t.top_link_hosts:[];
+ const newSubscribers=conversion.error?0:Number(conversion.data||0);
+ content.innerHTML='<div class="analytics-kpis"><article><strong>'+Number(a.total_impressions||0).toLocaleString()+'</strong><span>Impressions</span></article><article><strong>'+Number(a.unique_viewers||0).toLocaleString()+'</strong><span>Reach · unique viewers</span></article><article><strong>'+Number(a.outbound_clicks||0).toLocaleString()+'</strong><span>Link clicks</span></article><article><strong>'+Number(a.shares||0).toLocaleString()+'</strong><span>Shares</span></article><article class="analytics-conversion-kpi"><strong>'+newSubscribers.toLocaleString()+'</strong><span>New subscribers from this post</span></article></div><div class="analytics-source-grid"><article><span>Direct / unknown</span><strong>'+Number(a.direct_impressions||0)+'</strong></article><article><span>Inside Voiceoftaade</span><strong>'+Number(a.internal_impressions||0)+'</strong></article><article><span>External referrals</span><strong>'+Number(a.external_impressions||0)+'</strong></article></div><section class="analytics-detail"><h3>Where readers came from</h3>'+(refs.length?refs.map(x=>'<p><span>'+esc(x.host)+'</span><strong>'+Number(x.views||0)+'</strong></p>').join(""):'<p class="analytics-muted">Referral sources will appear as visits are recorded.</p>')+'</section><section class="analytics-detail"><h3>Last 30 days</h3>'+(days.length?days.slice(-14).map(x=>'<p><span>'+esc(new Date(x.day).toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</span><strong>'+Number(x.views||0)+'</strong></p>').join(""):'<p class="analytics-muted">Daily impressions will appear here.</p>')+'</section><section class="analytics-detail"><h3>Campaign attribution</h3>'+(campaigns.length?campaigns.map(x=>'<p><span>'+esc([x.source,x.medium,x.campaign].filter(Boolean).join(" / "))+'</span><strong>'+Number(x.visits||0)+'</strong></p>').join(""):'<p class="analytics-muted">No UTM campaign tags have been detected.</p>')+'</section><section class="analytics-detail"><h3>Links readers clicked</h3>'+(clickHosts.length?clickHosts.map(x=>'<p><span>'+esc(x.host)+'</span><strong>'+Number(x.clicks||0)+'</strong></p>').join(""):'<p class="analytics-muted">No outbound link clicks have been recorded.</p>')+'</section><p class="analytics-footnote">An impression is counted after a post is at least 50% visible for one second. Subscriber conversions are counted when a reader subscribes through this post. Existing subscriptions are not counted again.</p>';
+}
 const avatar=p=>'<span class="reader-avatar">'+(p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(p?.display_name)))+'</span>';
 function say(s,bad=false){$("postFeedback").textContent=s;$("postFeedback").style.color=bad?"#a34d42":"#315f4e";}
 function safeRichHtml(html){
@@ -39,13 +55,16 @@ function linkedPostContent(p){
  return {html:root.innerHTML,previews};
 }
 function card(p){
- const a=profiles.get(p.author_id)||{},n=p.like_count||0,c=p.comment_count||0,e=p.echo_count||0,on=liked.has(p.id),isSaved=savedPosts.has(p.id),isEchoed=echoedPosts.has(p.id),type=p.post_type||"note",label=type==="article"?"ARTICLE":type==="image"?"IMAGE":"NOTE";
- const linked=linkedPostContent(p),content=linked.html;
- const captionLinked=p.caption?linkedPostContent({body:p.caption}):{html:"",previews:""};
+ const a=profiles.get(p.author_id)||{},n=p.like_count||0,c=p.comment_count||0,e=p.echo_count||0,on=liked.has(p.id),isSaved=savedPosts.has(p.id),isEchoed=echoedPosts.has(p.id),type=p.post_type||"note",label=type==="article"?"ARTICLE":type==="image"?"IMAGE":"NOTE",own=user?.id===p.author_id,isSubscribed=creatorSubscriptions.has(p.author_id);
+ const linked=linkedPostContent(p),content=linked.html,captionLinked=p.caption?linkedPostContent({body:p.caption}):{html:"",previews:""};
  const imageOverlay=content||captionLinked.html;
  const media=p.image_url?'<figure class="feed-post-media feed-post-media-feature"><img src="'+esc(p.image_url)+'" alt="'+esc(p.caption||p.title||"Reader image")+'" loading="lazy">'+(p.title||imageOverlay?'<figcaption><span class="feed-post-media-kind">'+label+'</span>'+(p.title?'<h3>'+esc(p.title)+'</h3>':"")+(imageOverlay?'<div class="feed-post-media-copy">'+imageOverlay+'</div>':"")+'</figcaption>':"")+'</figure>':"";
  const textContent=!p.image_url?((p.title?'<h3 class="post-title">'+esc(p.title)+'</h3>':"")+(content?'<div class="post-body">'+content+'</div>':"")):"";
- return '<article class="feed-post-card" data-post-id="'+p.id+'" id="post-'+p.id+'"><div class="post-author">'+avatar(a)+'<div class="post-author-info"><a href="profile.html?id='+encodeURIComponent(p.author_id)+'">'+esc(a.display_name||"Voiceoftaade reader")+'</a><span>'+ago(p.created_at)+'</span></div><span class="post-kind">'+label+'</span><span class="post-audience">'+(p.visibility==="followers"?"Followers":"Public")+'</span></div>'+textContent+linked.previews+media+(p.image_url&&captionLinked.previews?captionLinked.previews:"")+'<div class="post-insights"><span>'+n+' likes</span><span>'+c+' replies</span><span>'+e+' echoes</span></div><div class="post-actions"><button class="post-action '+(on?"is-liked":"")+'" data-action="like" data-id="'+p.id+'" aria-label="Like post">'+feedIcon("like")+'<span>'+n+' Like</span></button><button class="post-action" data-action="comments" data-id="'+p.id+'" aria-label="Comment on post">'+feedIcon("comment")+'<span>'+c+' Comment</span></button><button class="post-action '+(isSaved?"is-saved":"")+'" data-action="save" data-id="'+p.id+'" aria-label="'+(isSaved?"Unsave post":"Save post")+'">'+feedIcon("save")+'<span>'+(isSaved?"Saved":"Save")+'</span></button><button class="post-action '+(isEchoed?"is-echoed":"")+'" data-action="echo" data-id="'+p.id+'" aria-label="Echo post">'+feedIcon("echo")+'<span>'+e+' Echo</span></button><button class="post-action" data-action="share" data-id="'+p.id+'" aria-label="Share post">'+feedIcon("share")+'<span>Share</span></button>'+(user?.id===p.author_id?'<button class="post-action post-analytics-action" data-action="analytics" data-id="'+p.id+'" aria-label="View post analytics">'+feedIcon("insights")+'<span>Insights</span></button>':"")+'</div><section class="post-comments" id="comments-'+p.id+'" hidden><div class="comment-list" id="comment-list-'+p.id+'"></div><form class="comment-form" data-post="'+p.id+'"><input name="comment" maxlength="3000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form></section></article>';
+ const permalink='community.html?post='+encodeURIComponent(p.id)+'#post-'+encodeURIComponent(p.id);
+ const subscriberNote=own?'<span class="post-subscriber-count">+'+Number(p.new_subscribers||0).toLocaleString()+' subscribers</span>':"";
+ const subscribeButton=own?"":'<button class="post-action post-subscribe-action '+(isSubscribed?"is-subscribed":"")+'" data-action="subscribe" data-id="'+p.id+'" data-author="'+p.author_id+'" '+(isSubscribed?"disabled":"")+' aria-label="'+(isSubscribed?"Subscribed":"Subscribe to this writer")+'"><span class="post-subscribe-mark">＋</span><span>'+(isSubscribed?"Subscribed":"Subscribe")+'</span></button>';
+ const menu='<details class="post-more"><summary aria-label="More post actions">•••</summary><div class="post-more-menu">'+(own?'<button type="button" data-action="analytics" data-id="'+p.id+'">View insights</button>':"")+'<button type="button" data-action="copy-link" data-id="'+p.id+'">Copy post link</button>'+(own?"":'<button type="button" data-action="not-interested" data-id="'+p.id+'">Show me less like this</button><button type="button" data-action="report" data-id="'+p.id+'">Report post</button>')+'</div></details>';
+ return '<article class="feed-post-card" data-post-id="'+p.id+'" id="post-'+p.id+'"><div class="post-author">'+avatar(a)+'<div class="post-author-info"><a href="profile.html?id='+encodeURIComponent(p.author_id)+'">'+esc(a.display_name||"Voiceoftaade reader")+'</a><span>'+ago(p.created_at)+'</span></div><span class="post-kind">'+label+'</span><span class="post-audience">'+(p.visibility==="followers"?"Followers":"Public")+'</span>'+menu+'</div>'+textContent+linked.previews+media+(p.image_url&&captionLinked.previews?captionLinked.previews:"")+'<a class="feed-post-permalink" href="'+permalink+'">Open post <span aria-hidden="true">↗</span></a><div class="post-insights"><span>'+n+' likes</span><span>'+c+' replies</span><span>'+e+' echoes</span>'+subscriberNote+'</div><div class="post-actions"><button class="post-action '+(on?"is-liked":"")+'" data-action="like" data-id="'+p.id+'" aria-label="Like post">'+feedIcon("like")+'<span>'+n+' Like</span></button><button class="post-action" data-action="comments" data-id="'+p.id+'" aria-label="Comment on post">'+feedIcon("comment")+'<span>'+c+' Comment</span></button><button class="post-action '+(isSaved?"is-saved":"")+'" data-action="save" data-id="'+p.id+'" aria-label="'+(isSaved?"Unsave post":"Save post")+'">'+feedIcon("save")+'<span>'+(isSaved?"Saved":"Save")+'</span></button><button class="post-action '+(isEchoed?"is-echoed":"")+'" data-action="echo" data-id="'+p.id+'" aria-label="Echo post">'+feedIcon("echo")+'<span>'+e+' Echo</span></button>'+subscribeButton+'<button class="post-action" data-action="share" data-id="'+p.id+'" aria-label="Share post">'+feedIcon("share")+'<span>Share</span></button></div><section class="post-comments" id="comments-'+p.id+'" hidden><div class="comment-list" id="comment-list-'+p.id+'"></div><form class="comment-form" data-post="'+p.id+'"><input name="comment" maxlength="3000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form></section></article>';
 }
 function embeddedOriginal(p){
  const a=profiles.get(p.author_id)||{},linked=linkedPostContent(p);
@@ -76,56 +95,118 @@ async function enrich(rows){
  (ue.data||[]).forEach(x=>echoedPosts.add(x.post_id));
  return Promise.all(rows.map(async p=>({...p,like_count:lc[p.id]||0,comment_count:cc[p.id]||0,echo_count:ec[p.id]||0,image_url:p.image_path?await signedImage(p.image_path):null})));
 }
+function readSeenPostIds(){
+ try{const value=JSON.parse(sessionStorage.getItem("vt-home-seen-posts")||"[]");return new Set(Array.isArray(value)?value:[]);}catch(_){return new Set();}
+}
+function writeSeenPostIds(ids){
+ try{sessionStorage.setItem("vt-home-seen-posts",JSON.stringify([...ids].slice(-80)));}catch(_){}
+}
+function rankHomePosts(posts,followedIds,subscribedIds){
+ if(filter==="latest")return posts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ const now=Date.now(),followed=new Set(followedIds),subscribed=new Set(subscribedIds),authors=new Map();
+ const scored=posts.filter(p=>p.author_id!==OFFICIAL_CREATOR_ID).map(p=>{
+  const ageHours=Math.max(0,(now-new Date(p.created_at).getTime())/3600000);
+  const recency=18*Math.exp(-ageHours/96);
+  const network=(followed.has(p.author_id)?30:0)+(subscribed.has(p.author_id)?42:0);
+  const engagement=Math.min(24,(Number(p.like_count||0)*1.3)+(Number(p.comment_count||0)*2.2)+(Number(p.echo_count||0)*1.7));
+  const variety=Math.random()*13;
+  return {post:p,score:network+recency+engagement+variety};
+ }).sort((a,b)=>b.score-a.score);
+ const diverse=[];
+ const deferred=[];
+ for(const item of scored){
+  const count=authors.get(item.post.author_id)||0;
+  if(count<2){diverse.push(item.post);authors.set(item.post.author_id,count+1);}else deferred.push(item.post);
+ }
+ const unseen=readSeenPostIds();
+ let fresh=diverse.filter(p=>!unseen.has(p.id));
+ if(fresh.length<Math.min(limit,diverse.length))fresh=diverse;
+ const official=posts.filter(p=>p.author_id===OFFICIAL_CREATOR_ID).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,3);
+ return [...official,...fresh,...deferred.filter(p=>!fresh.some(x=>x.id===p.id))];
+}
 async function load(reset=false){
  if(loading)return;
  loading=true;
- if(reset){offset=0;hasMore=true;cache=[];$("feedPosts").innerHTML='<p class="feed-loading">Gathering reader voices…</p>';}
- $("feedHeading").textContent=filter==="following"?"Following":filter==="latest"?"Latest":"For you";
- let followedIds=null;
- if(filter==="following"){
-  if(!user){$("feedPosts").innerHTML='<p class="feed-empty">Sign in to build your following feed.</p>';loading=false;return;}
-  const f=await db.from("reader_follows").select("followed_id").eq("follower_id",user.id);
-  followedIds=(f.data||[]).map(x=>x.followed_id);
-  if(!followedIds.length){$("feedPosts").innerHTML='<p class="feed-empty">Follow readers to build this feed. Explore For you in the meantime.</p>';loading=false;return;}
- }
- const rangeStart=offset,rangeEnd=offset+limit-1;
- let postQuery=db.from("reader_feed_posts").select("*").order("created_at",{ascending:false}).range(rangeStart,rangeEnd);
- let echoQuery=db.from("reader_feed_echoes").select("id,post_id,user_id,commentary,created_at").order("created_at",{ascending:false}).range(rangeStart,rangeEnd);
- if(followedIds){postQuery=postQuery.in("author_id",followedIds);echoQuery=echoQuery.in("user_id",followedIds);}
- const [r,er]=await Promise.all([postQuery,echoQuery]);
- if(r.error){$("feedPosts").innerHTML='<p class="feed-empty">Could not load posts: '+esc(r.error.message)+'</p>';loading=false;return;}
- if(er.error)console.warn("Reader echoes could not be loaded:",er.error.message);
- const postRows=await enrich(r.data||[]);
- const echoRows=er.error?[]:(er.data||[]);
- let echoItems=[];
- if(echoRows.length){
-  await getProfiles(echoRows.map(x=>x.user_id));
-  const originalResult=await db.from("reader_feed_posts").select("*").in("id",[...new Set(echoRows.map(x=>x.post_id))]);
-  if(originalResult.error)console.warn("Original posts for echoes could not be loaded:",originalResult.error.message);
-  const originals=await enrich(originalResult.data||[]);
-  const originalMap=new Map(originals.map(x=>[x.id,x]));
-  echoItems=echoRows.flatMap(echo=>{const original=originalMap.get(echo.post_id);return original?[{kind:"echo",echo,original,created_at:echo.created_at}]:[];});
- }
- cache.push(...postRows);
- const combined=[
-  ...postRows.map(post=>({kind:"post",post,created_at:post.created_at})),
-  ...echoItems
- ];
- combined.sort((a,b)=>{
-  const delta=new Date(b.created_at)-new Date(a.created_at);
-  if(delta)return delta;
-  const score=x=>x.kind==="post"?Number(x.post.like_count||0)+Number(x.post.comment_count||0):0;
-  return score(b)-score(a);
- });
- hasMore=(r.data||[]).length===limit||echoRows.length===limit;
- offset+=limit;
- if(reset)$("feedPosts").innerHTML="";
- if(!combined.length&&reset)$("feedPosts").innerHTML='<p class="feed-empty">No posts yet. Be the first to publish something thoughtful.</p>';
- else $("feedPosts").insertAdjacentHTML("beforeend",combined.map(item=>item.kind==="post"?card(item.post):echoCard(item.echo,item.original)).join(""));
- hydrateLinkPreviews($("feedPosts"));
- observePostImpressions();
- $("loadMorePosts").hidden=!hasMore;
- loading=false;
+ try{
+  if(reset){offset=0;hasMore=true;rankedFeedItems=[];cache=[];if($("feedPosts"))$("feedPosts").innerHTML='<p class="feed-loading">Finding something worth reading…</p>';}
+  $("feedHeading").textContent=filter==="following"?"Following":filter==="latest"?"Latest":"For you";
+  if(reset){
+   let followedIds=[],subscribedIds=[...creatorSubscriptions];
+   if(user){
+    const [f,sr]=await Promise.all([
+     db.from("reader_follows").select("followed_id").eq("follower_id",user.id),
+     db.from("reader_creator_subscriptions").select("creator_id").eq("subscriber_id",user.id).eq("status","active")
+    ]);
+    followedIds=(f.data||[]).map(x=>x.followed_id);
+    subscribedIds=(sr.data||[]).map(x=>x.creator_id);
+    creatorSubscriptions=new Set(subscribedIds);
+   }
+   let query=db.from("reader_feed_posts").select("*").order("created_at",{ascending:false}).limit(120);
+   if(filter==="following"){
+    const ids=[...new Set([...followedIds,...subscribedIds,OFFICIAL_CREATOR_ID])];
+    query=query.in("author_id",ids);
+   }
+   const [r,official]=await Promise.all([
+    query,
+    db.from("reader_feed_posts").select("*").eq("author_id",OFFICIAL_CREATOR_ID).order("created_at",{ascending:false}).limit(30)
+   ]);
+   if(r.error)throw r.error;
+   const raw=[...(r.data||[]),...(official.data||[])];
+   const unique=[...new Map(raw.filter(p=>!notInterested.has(p.id)).map(p=>[p.id,p])).values()];
+   const postRows=await enrich(unique);
+   await Promise.all(postRows.filter(p=>user?.id===p.author_id).map(async p=>{
+    const conversion=await db.rpc("get_reader_feed_post_subscription_attribution",{target_post_id:p.id});
+    p.new_subscribers=conversion.error?0:Number(conversion.data||0);
+   }));
+   cache=postRows;
+   const echoQuery=db.from("reader_feed_echoes").select("id,post_id,user_id,commentary,created_at").order("created_at",{ascending:false}).limit(30);
+   const er=await echoQuery;
+   let echoItems=[];
+   if(!er.error&&Array.isArray(er.data)&&er.data.length){
+    const echoRows=er.data;
+    await getProfiles(echoRows.map(x=>x.user_id));
+    const originals=await db.from("reader_feed_posts").select("*").in("id",[...new Set(echoRows.map(x=>x.post_id))]);
+    const known=new Set(cache.map(x=>x.id));
+    const extras=(originals.data||[]).filter(x=>!known.has(x.id));
+    const enrichedExtras=await enrich(extras);
+    const originalMap=new Map([...cache,...enrichedExtras].map(x=>[x.id,x]));
+    echoItems=echoRows.flatMap(echo=>{const original=originalMap.get(echo.post_id);return original?[{kind:"echo",echo,original,created_at:echo.created_at}]:[];});
+   }
+   const visiblePosts=rankHomePosts(postRows,followedIds,subscribedIds);
+   const directPostId=new URLSearchParams(location.search).get("post");
+   if(directPostId){
+    const direct=visiblePosts.find(p=>p.id===directPostId)||cache.find(p=>p.id===directPostId);
+    if(direct)visiblePosts.unshift(direct);
+   }
+   rankedFeedItems=[
+    ...visiblePosts.map(post=>({kind:"post",post,created_at:post.created_at})),
+    ...echoItems
+   ];
+   if(filter==="latest")rankedFeedItems.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+   const seen=readSeenPostIds();
+   if(filter!=="latest"){
+    let marked=[...seen];
+    rankedFeedItems.filter(x=>x.kind==="post"&&x.post.author_id!==OFFICIAL_CREATOR_ID).forEach(x=>{if(marked.length<80)marked.push(x.post.id);});
+    writeSeenPostIds(new Set(marked));
+   }
+  }
+  if(offset>=rankedFeedItems.length&&reset===false){hasMore=false;$("loadMorePosts").hidden=true;loading=false;return;}
+  const page=rankedFeedItems.slice(offset,offset+limit);
+  offset+=page.length;
+  if(reset)$("feedPosts").innerHTML="";
+  if(!page.length&&reset)$("feedPosts").innerHTML='<p class="feed-empty">No posts have been published here yet. Start the conversation.</p>';
+  else if(page.length)$("feedPosts").insertAdjacentHTML("beforeend",page.map(item=>item.kind==="post"?card(item.post):echoCard(item.echo,item.original)).join(""));
+  hydrateLinkPreviews($("feedPosts"));
+  observePostImpressions();
+  hasMore=offset<rankedFeedItems.length;
+  $("loadMorePosts").hidden=!hasMore;
+  $("feedRefreshHint").textContent=rankedFeedItems.length?"A fresh mix of followed writers, subscribed creators and community picks":"Fresh perspectives from across the network";
+  const focusId=new URLSearchParams(location.search).get("post");
+  if(reset&&focusId)setTimeout(()=>document.getElementById("post-"+focusId)?.scrollIntoView({behavior:"smooth",block:"center"}),180);
+ }catch(error){
+  $("feedPosts").innerHTML='<p class="feed-empty">The Home feed could not load: '+esc(error.message||"Please refresh and try again.")+'</p>';
+  say("Feed refresh did not complete.",true);
+ }finally{loading=false;}
 }
 async function comments(id){
  const box=$("comments-"+id),list=$("comment-list-"+id);box.hidden=false;list.innerHTML='<span class="feed-muted">Loading replies…</span>';
