@@ -2,7 +2,10 @@
 (() => {
   "use strict";
   document.documentElement.classList.add("vt-auth-pending");
-  const ACCOUNT_URL = "account.html?next=index.html";
+  const currentPage = window.location.pathname.split("/").pop() || "community.html";
+  const returnablePages = new Set(["community.html","profile.html","profile-settings.html","activity.html","messages.html"]);
+  const returnTo = returnablePages.has(currentPage) ? currentPage + window.location.search + window.location.hash : "community.html";
+  const ACCOUNT_URL = "account.html?next=" + encodeURIComponent(returnTo);
   const SUPABASE_URL = "https://qnnmbngxunmjerpeoxrr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_S2_edmXWLvlB4P5Pyr-hDg_JLnP0F67";
   const useLocal = (() => {
