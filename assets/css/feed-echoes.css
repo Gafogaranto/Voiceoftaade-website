@@ -1,0 +1,96 @@
+/* Reader echoes are first-class entries in the shared reading feed. */
+.feed-echo-card {
+  position:relative;
+  overflow:hidden;
+  border-left:4px solid #b18a4a!important;
+  background:linear-gradient(140deg,#fffefa 0%,#fbf8f0 100%)!important;
+}
+.feed-echo-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.feed-echo-heading .reader-avatar {flex:0 0 38px;width:38px;height:38px}
+.feed-echo-heading .post-author-info {min-width:0}
+.feed-echo-heading .post-author-info a {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-echo-label {
+  flex:0 0 auto;
+  margin-left:auto;
+  padding:6px 10px;
+  border:1px solid rgba(177,138,74,.3);
+  border-radius:999px;
+  background:#f5ecd9;
+  color:#81612d;
+  font-size:.61rem;
+  font-weight:900;
+  letter-spacing:.12em;
+}
+.feed-echo-commentary {
+  margin:16px 0 13px;
+  padding:14px 16px;
+  border-left:3px solid #b18a4a;
+  border-radius:0 12px 12px 0;
+  background:rgba(239,231,211,.52);
+  color:#30483a;
+  font-size:.92rem;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.feed-echo-no-comment {
+  margin:14px 0 12px;
+  color:#69766d;
+  font-size:.82rem;
+}
+.feed-echo-original {
+  margin-top:12px;
+  padding:13px;
+  border:1px solid #e5e0d4;
+  border-radius:14px;
+  background:rgba(255,255,255,.72);
+}
+.feed-echo-original-kicker {
+  margin:0 0 10px;
+  color:#8e7447;
+  font-size:.6rem;
+  font-weight:900;
+  letter-spacing:.14em;
+}
+.feed-echo-original-card {min-width:0}
+.feed-echo-original-author {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:10px;
+}
+.feed-echo-original-author .reader-avatar {flex:0 0 30px;width:30px;height:30px;font-size:.65rem}
+.feed-echo-original-author>span:last-child {display:grid;gap:2px;min-width:0}
+.feed-echo-original-author a {
+  color:#30483a;
+  font-size:.72rem;
+  font-weight:800;
+  text-decoration:none;
+}
+.feed-echo-original-author small {color:#929a93;font-size:.62rem}
+.feed-echo-original-card h4 {
+  margin:6px 0 8px;
+  color:#203b2e;
+  font:600 1.12rem/1.3 "Playfair Display",Georgia,serif;
+}
+.feed-echo-original .post-body {font-size:.79rem;line-height:1.65}
+.feed-echo-original .feed-post-media {margin:10px 0 0}
+.feed-echo-open-link {
+  display:inline-flex;
+  margin-top:12px;
+  color:#315f4e;
+  font-size:.72rem;
+  font-weight:800;
+  text-decoration:none;
+}
+.feed-echo-open-link:hover {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px) {
+  .feed-echo-card {padding:13px!important}
+  .feed-echo-commentary {padding:12px 13px;font-size:.86rem}
+  .feed-echo-original {padding:11px}
+}
