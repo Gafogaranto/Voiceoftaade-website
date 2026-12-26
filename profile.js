@@ -184,6 +184,7 @@ async function bindProfileActions(privacy){
   }
  }
  $("shareProfileButton").onclick=shareProfile;
+ $("shareProfileAction").onclick=shareProfile;
  $("creatorStatsFeature").onclick=()=>tab(own?"insights":"activity");
  $("profileRecommendationsFeature").onclick=()=>tab("books");
  $("reportProfileButton").onclick=reportProfile;
