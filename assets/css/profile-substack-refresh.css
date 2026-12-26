@@ -1,0 +1,59 @@
+/* Substack-inspired reader profile: editorial, restrained and mobile-first. */
+.reader-social-page{min-height:100vh!important;background:#f7f7f5!important;color:#242424!important}
+.reader-social-page>.site-header{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #e8e7e4!important;box-shadow:0 1px 8px rgba(0,0,0,.025)!important}
+.reader-social-page>.site-header nav.vt-primary-nav,.reader-social-page>.site-header nav.vt-primary-nav.open{background:#fff!important}
+.reader-social-page>.site-header nav.vt-primary-nav a,.reader-social-page>.site-header nav.vt-primary-nav button{color:#444!important}
+.reader-social-page>.site-header nav.vt-primary-nav a:hover,.reader-social-page>.site-header nav.vt-primary-nav a.is-active{color:#df624d!important}
+.social-profile-shell{width:min(900px,calc(100% - 32px))!important;margin:24px auto 54px!important}
+.social-profile-card,.social-tab-panel{background:#fff!important;border:1px solid #e8e6e2!important;box-shadow:0 3px 16px rgba(0,0,0,.035)!important;border-radius:15px!important}
+.social-cover{height:148px!important;background:linear-gradient(118deg,#f1e5df 0%,#eee9e4 48%,#e7e4df 100%)!important}
+.social-cover:after{background:linear-gradient(90deg,#fff1 0%,transparent 90%)!important}
+.cover-caption{color:#77574f!important}
+.social-profile-identity{padding:0 26px 18px!important;gap:15px 20px!important}
+.social-avatar{border-color:#fff!important;background:linear-gradient(135deg,#df624d,#f0b09e)!important;color:#fff!important;box-shadow:0 5px 18px rgba(0,0,0,.12)!important}
+.identity-copy h1{color:#212121!important}
+.identity-copy>p{color:#858585!important}
+.identity-copy .social-bio{color:#4b4b4b!important}
+.social-stats,.profile-stat-link,.profile-stat-static{color:#777!important}
+.social-stats strong,.profile-stat-link strong,.profile-stat-static strong{color:#262626!important}
+.profile-primary,.profile-secondary,.profile-menu-button{border-color:#e5e2df!important;background:#fff!important;color:#333!important;border-radius:9px!important}
+.profile-primary{border-color:#df624d!important;background:#df624d!important;color:#fff!important}
+.profile-primary:hover{background:#c95040!important}
+.profile-secondary:hover,.profile-menu-button:hover{background:#f8f1ee!important;border-color:#e8c4bb!important;color:#b34e40!important}
+.profile-edit-action{display:none!important}
+.profile-menu{background:#fff!important;border-color:#e9e5e1!important;box-shadow:0 14px 38px rgba(0,0,0,.12)!important}
+.profile-menu a,.profile-menu button{color:#333!important}
+.profile-menu a:hover,.profile-menu button:hover{background:#f8f1ee!important;color:#b34e40!important}
+.profile-feature-panels{gap:12px!important;padding:0 25px 18px!important}
+.profile-feature-card{background:#fff!important;border:1px solid #e9e6e2!important;border-radius:12px!important;color:#282828!important;min-height:78px!important}
+.profile-feature-card:hover{border-color:#e7b7ac!important;background:#fffaf8!important}
+.profile-feature-icon{background:#f8ece8!important;color:#c45544!important}
+.profile-feature-copy strong{color:#282828!important}
+.profile-feature-copy small{color:#828282!important}
+.profile-feature-arrow{color:#c35b49!important}
+.profile-recommendation-avatar{background:#f0e9e6!important;color:#58443f!important;border-color:#fff!important}
+.social-profile-tabs{border-color:#ece9e6!important;padding:0 24px!important}
+.social-profile-tabs button{color:#828282!important}
+.social-profile-tabs button.active{color:#d65d49!important}
+.social-profile-tabs button.active:after{background:#df624d!important}
+.social-profile-content{margin:16px auto!important}
+.social-panel-heading h2{color:#252525!important}
+.social-eyebrow{color:#d06450!important}
+.subtle-count,.post-meta{color:#929292!important}
+.profile-post{border-color:#ebe8e4!important;background:#fff!important;border-radius:12px!important;transition:border-color .16s,box-shadow .16s,transform .16s}
+.profile-post-link{display:block;color:inherit;text-decoration:none;border-radius:12px;outline-offset:3px}
+.profile-post-link:hover .profile-post{border-color:#e6c0b7!important;box-shadow:0 6px 20px rgba(0,0,0,.045)!important;transform:translateY(-1px)}
+.profile-post-link:focus-visible{outline:3px solid #df624d55}
+.profile-post p{color:#474747!important}
+.profile-post-original-link{color:#c65443!important}
+.post-kind{background:#f8ece8!important;color:#bd5544!important}
+.follow-list-dialog,.profile-overlay-dialog{background:#fff!important;border-color:#e8e5e1!important;color:#252525!important;box-shadow:0 24px 80px rgba(0,0,0,.18)!important}
+.follow-list-dialog::backdrop,.profile-overlay-dialog::backdrop{background:rgba(20,20,20,.45)!important;backdrop-filter:blur(3px)}
+.follow-list-header,.profile-overlay-panel>header{background:#fbfaf9!important;border-color:#eeeae7!important}
+.follow-list-header h2,.profile-overlay-panel>header h2{color:#242424!important}
+.social-profile-page .creator-stats-block,.profile-insights-kpis article{border-color:#eee9e5!important;background:#fff!important}
+.profile-overlay-section-heading h3,.profile-insight-row strong{color:#292929!important}
+.profile-overlay-reader{border-color:#ebe7e3!important;background:#fff!important;color:#333!important}
+.profile-overlay-reader:hover{border-color:#e5b8ae!important;background:#fff8f5!important}
+@media(max-width:650px){.social-profile-shell{width:calc(100% - 20px)!important;margin:14px auto 38px!important}.social-cover{height:115px!important}.social-profile-identity{padding:0 15px 14px!important;gap:10px!important}.social-avatar{width:104px!important;height:104px!important;flex-basis:104px!important;margin-top:-42px!important}.identity-copy h1{font-size:1.45rem!important}.identity-copy .social-bio{font-size:.82rem!important}.profile-feature-panels{grid-template-columns:1fr!important;padding:0 14px 15px!important}.profile-feature-card{min-height:66px!important}.social-profile-tabs{padding:0 10px!important}.social-profile-tabs button{min-width:78px!important;padding:14px 10px!important}.social-tab-panel{padding:16px!important}}
+@media(prefers-reduced-motion:reduce){.profile-post{transition:none!important}}
