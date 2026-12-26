@@ -42,23 +42,87 @@ function card(p){
  const a=profiles.get(p.author_id)||{},n=p.like_count||0,c=p.comment_count||0,e=p.echo_count||0,on=liked.has(p.id),isSaved=savedPosts.has(p.id),isEchoed=echoedPosts.has(p.id),type=p.post_type||"note",label=type==="article"?"ARTICLE":type==="image"?"IMAGE":"NOTE";
  const linked=linkedPostContent(p),content=linked.html;
  const captionLinked=p.caption?linkedPostContent({body:p.caption}):{html:"",previews:""},media=p.image_url?'<figure class="feed-post-media"><img src="'+esc(p.image_url)+'" alt="'+esc(p.caption||p.title||"Reader image")+'" loading="lazy">'+(p.caption?'<figcaption>'+captionLinked.html+'</figcaption>':"")+'</figure>':"";
- return '<article class="feed-post-card" data-post-id="'+p.id+'" id="post-'+p.id+'"><div class="post-author">'+avatar(a)+'<div class="post-author-info"><a href="profile.html?id='+encodeURIComponent(p.author_id)+'">'+esc(a.display_name||"Voiceoftaade reader")+'</a><span>'+ago(p.created_at)+'</span></div><span class="post-kind">'+label+'</span><span class="post-audience">'+(p.visibility==="followers"?"Followers":"Public")+'</span></div>'+(p.title?'<h3 class="post-title">'+esc(p.title)+'</h3>':"")+(content?'<div class="post-body">'+content+'</div>':"")+linked.previews+'<div class="post-insights"><span>'+n+' likes</span><span>'+c+' replies</span><span>'+e+' echoes</span></div>'+media+captionLinked.previews+(p.echo_notes?.length?'<section class="post-echo-notes">'+p.echo_notes.map(x=>'<p><strong>'+esc(x.name)+'</strong> echoed: '+esc(x.commentary)+'</p>').join("")+'</section>':"")+'<div class="post-actions"><button class="post-action '+(on?"is-liked":"")+'" data-action="like" data-id="'+p.id+'" aria-label="Like post">'+feedIcon("like")+'<span>'+n+' Like</span></button><button class="post-action" data-action="comments" data-id="'+p.id+'" aria-label="Comment on post">'+feedIcon("comment")+'<span>'+c+' Comment</span></button><button class="post-action '+(isSaved?"is-saved":"")+'" data-action="save" data-id="'+p.id+'" aria-label="'+(isSaved?"Unsave post":"Save post")+'">'+feedIcon("save")+'<span>'+(isSaved?"Saved":"Save")+'</span></button><button class="post-action '+(isEchoed?"is-echoed":"")+'" data-action="echo" data-id="'+p.id+'" aria-label="Echo post">'+feedIcon("echo")+'<span>'+e+' Echo</span></button><button class="post-action" data-action="share" data-id="'+p.id+'" aria-label="Share post">'+feedIcon("share")+'<span>Share</span></button>'+(user?.id===p.author_id?'<button class="post-action post-analytics-action" data-action="analytics" data-id="'+p.id+'" aria-label="View post analytics">'+feedIcon("insights")+'<span>Insights</span></button>':"")+'</div><section class="post-comments" id="comments-'+p.id+'" hidden><div class="comment-list" id="comment-list-'+p.id+'"></div><form class="comment-form" data-post="'+p.id+'"><input name="comment" maxlength="3000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form></section></article>';
+ return '<article class="feed-post-card" data-post-id="'+p.id+'" id="post-'+p.id+'"><div class="post-author">'+avatar(a)+'<div class="post-author-info"><a href="profile.html?id='+encodeURIComponent(p.author_id)+'">'+esc(a.display_name||"Voiceoftaade reader")+'</a><span>'+ago(p.created_at)+'</span></div><span class="post-kind">'+label+'</span><span class="post-audience">'+(p.visibility==="followers"?"Followers":"Public")+'</span></div>'+(p.title?'<h3 class="post-title">'+esc(p.title)+'</h3>':"")+(content?'<div class="post-body">'+content+'</div>':"")+linked.previews+'<div class="post-insights"><span>'+n+' likes</span><span>'+c+' replies</span><span>'+e+' echoes</span></div>'+media+captionLinked.previews+'<div class="post-actions"><button class="post-action '+(on?"is-liked":"")+'" data-action="like" data-id="'+p.id+'" aria-label="Like post">'+feedIcon("like")+'<span>'+n+' Like</span></button><button class="post-action" data-action="comments" data-id="'+p.id+'" aria-label="Comment on post">'+feedIcon("comment")+'<span>'+c+' Comment</span></button><button class="post-action '+(isSaved?"is-saved":"")+'" data-action="save" data-id="'+p.id+'" aria-label="'+(isSaved?"Unsave post":"Save post")+'">'+feedIcon("save")+'<span>'+(isSaved?"Saved":"Save")+'</span></button><button class="post-action '+(isEchoed?"is-echoed":"")+'" data-action="echo" data-id="'+p.id+'" aria-label="Echo post">'+feedIcon("echo")+'<span>'+e+' Echo</span></button><button class="post-action" data-action="share" data-id="'+p.id+'" aria-label="Share post">'+feedIcon("share")+'<span>Share</span></button>'+(user?.id===p.author_id?'<button class="post-action post-analytics-action" data-action="analytics" data-id="'+p.id+'" aria-label="View post analytics">'+feedIcon("insights")+'<span>Insights</span></button>':"")+'</div><section class="post-comments" id="comments-'+p.id+'" hidden><div class="comment-list" id="comment-list-'+p.id+'"></div><form class="comment-form" data-post="'+p.id+'"><input name="comment" maxlength="3000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form></section></article>';
+}
+function embeddedOriginal(p){
+ const a=profiles.get(p.author_id)||{},linked=linkedPostContent(p);
+ const captionLinked=p.caption?linkedPostContent({body:p.caption}):{html:"",previews:""};
+ const media=p.image_url?'<figure class="feed-post-media"><img src="'+esc(p.image_url)+'" alt="'+esc(p.caption||p.title||"Reader image")+'" loading="lazy">'+(p.caption?'<figcaption>'+captionLinked.html+'</figcaption>':"")+'</figure>':"";
+ return '<div class="feed-echo-original-card"><div class="feed-echo-original-author">'+avatar(a)+'<span><a href="profile.html?id='+encodeURIComponent(p.author_id)+'">'+esc(a.display_name||"Voiceoftaade reader")+'</a><small>'+ago(p.created_at)+'</small></span></div>'+(p.title?'<h4>'+esc(p.title)+'</h4>':"")+(linked.html?'<div class="post-body">'+linked.html+'</div>':"")+linked.previews+media+captionLinked.previews+'</div>';
+}
+function echoCard(echo,original){
+ const author=profiles.get(echo.user_id)||{},name=author.display_name||"A reader";
+ const note=String(echo.commentary||"").trim();
+ return '<article class="feed-post-card feed-echo-card" data-post-id="'+original.id+'" data-echo-id="'+echo.id+'" id="echo-'+echo.id+'"><div class="feed-echo-heading">'+avatar(author)+'<div class="post-author-info"><a href="profile.html?id="'+encodeURIComponent(echo.user_id)+'">'+esc(name)+'</a><span>'+ago(echo.created_at)+'</span></div><span class="feed-echo-label">ECHO</span></div>'+(note?'<div class="feed-echo-commentary">'+esc(note)+'</div>':'<p class="feed-echo-no-comment">'+esc(name)+' echoed this post.</p>')+'<div class="feed-echo-original"><div class="feed-echo-original-kicker">ORIGINAL POST</div>'+embeddedOriginal(original)+'</div><a class="feed-echo-open-link" href="community.html#post-'+original.id+'">Open original discussion ↗</a></article>';
 }
 async function enrich(rows){
- if(!rows.length)return rows;await getProfiles(rows.map(x=>x.author_id));const ids=rows.map(x=>x.id),[l,c,m,e,us,ue]=await Promise.all([db.from("reader_feed_likes").select("post_id").in("post_id",ids),db.from("reader_feed_comments").select("post_id").in("post_id",ids),user?db.from("reader_feed_likes").select("post_id").eq("user_id",user.id).in("post_id",ids):Promise.resolve({data:[]}),db.from("reader_feed_echoes").select("post_id,user_id,commentary").in("post_id",ids),user?db.from("reader_feed_saves").select("post_id").eq("user_id",user.id).in("post_id",ids):Promise.resolve({data:[]}),user?db.from("reader_feed_echoes").select("post_id").eq("user_id",user.id).in("post_id",ids):Promise.resolve({data:[]})]);
- await getProfiles((e.data||[]).map(x=>x.user_id));const lc={},cc={},ec={},notes={};(l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);(c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);(e.data||[]).forEach(x=>{ec[x.post_id]=(ec[x.post_id]||0)+1;if(x.commentary?.trim()){notes[x.post_id]??=[];notes[x.post_id].push({name:profiles.get(x.user_id)?.display_name||"A reader",commentary:x.commentary});}});(m.data||[]).forEach(x=>liked.add(x.post_id));(us.data||[]).forEach(x=>savedPosts.add(x.post_id));(ue.data||[]).forEach(x=>echoedPosts.add(x.post_id));
- return Promise.all(rows.map(async p=>({...p,like_count:lc[p.id]||0,comment_count:cc[p.id]||0,echo_count:ec[p.id]||0,echo_notes:notes[p.id]||[],image_url:p.image_path?await signedImage(p.image_path):null})));
+ if(!rows.length)return rows;
+ await getProfiles(rows.map(x=>x.author_id));
+ const ids=rows.map(x=>x.id),[l,c,e,us,ue]=await Promise.all([
+  db.from("reader_feed_likes").select("post_id").in("post_id",ids),
+  db.from("reader_feed_comments").select("post_id").in("post_id",ids),
+  db.from("reader_feed_echoes").select("post_id").in("post_id",ids),
+  user?db.from("reader_feed_saves").select("post_id").eq("user_id",user.id).in("post_id",ids):Promise.resolve({data:[]}),
+  user?db.from("reader_feed_echoes").select("post_id").eq("user_id",user.id).in("post_id",ids):Promise.resolve({data:[]})
+ ]);
+ const lc={},cc={},ec={};
+ (l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);
+ (c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
+ (e.data||[]).forEach(x=>ec[x.post_id]=(ec[x.post_id]||0)+1);
+ (us.data||[]).forEach(x=>savedPosts.add(x.post_id));
+ (ue.data||[]).forEach(x=>echoedPosts.add(x.post_id));
+ return Promise.all(rows.map(async p=>({...p,like_count:lc[p.id]||0,comment_count:cc[p.id]||0,echo_count:ec[p.id]||0,image_url:p.image_path?await signedImage(p.image_path):null})));
 }
 async function load(reset=false){
- if(loading)return;loading=true;if(reset){offset=0;hasMore=true;cache=[];$("feedPosts").innerHTML='<p class="feed-loading">Gathering reader voices…</p>';}
+ if(loading)return;
+ loading=true;
+ if(reset){offset=0;hasMore=true;cache=[];$("feedPosts").innerHTML='<p class="feed-loading">Gathering reader voices…</p>';}
  $("feedHeading").textContent=filter==="following"?"Following":filter==="latest"?"Latest":"For you";
- let q=db.from("reader_feed_posts").select("*").order("created_at",{ascending:false}).range(offset,offset+limit-1);
- if(filter==="following"){if(!user){$("feedPosts").innerHTML='<p class="feed-empty">Sign in to build your following feed.</p>';loading=false;return;}const f=await db.from("reader_follows").select("followed_id").eq("follower_id",user.id),ids=(f.data||[]).map(x=>x.followed_id);if(!ids.length){$("feedPosts").innerHTML='<p class="feed-empty">Follow readers to build this feed. Explore For you in the meantime.</p>';loading=false;return;}q=q.in("author_id",ids);}
- const r=await q;if(r.error){$("feedPosts").innerHTML='<p class="feed-empty">Could not load posts: '+esc(r.error.message)+'</p>';loading=false;return;}
- const rows=await enrich(r.data||[]);if(filter==="for-you")rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)||(b.like_count+b.comment_count)-(a.like_count+a.comment_count));cache.push(...rows);hasMore=rows.length===limit;offset+=rows.length;if(reset)$("feedPosts").innerHTML="";
- if(!rows.length&&reset)$("feedPosts").innerHTML='<p class="feed-empty">No posts yet. Be the first to publish something thoughtful.</p>';else $("feedPosts").insertAdjacentHTML("beforeend",rows.map(card).join(""));
- hydrateLinkPreviews($("feedPosts"));observePostImpressions();
- $("loadMorePosts").hidden=!hasMore;loading=false;
+ let followedIds=null;
+ if(filter==="following"){
+  if(!user){$("feedPosts").innerHTML='<p class="feed-empty">Sign in to build your following feed.</p>';loading=false;return;}
+  const f=await db.from("reader_follows").select("followed_id").eq("follower_id",user.id);
+  followedIds=(f.data||[]).map(x=>x.followed_id);
+  if(!followedIds.length){$("feedPosts").innerHTML='<p class="feed-empty">Follow readers to build this feed. Explore For you in the meantime.</p>';loading=false;return;}
+ }
+ const rangeStart=offset,rangeEnd=offset+limit-1;
+ let postQuery=db.from("reader_feed_posts").select("*").order("created_at",{ascending:false}).range(rangeStart,rangeEnd);
+ let echoQuery=db.from("reader_feed_echoes").select("id,post_id,user_id,commentary,created_at").order("created_at",{ascending:false}).range(rangeStart,rangeEnd);
+ if(followedIds){postQuery=postQuery.in("author_id",followedIds);echoQuery=echoQuery.in("user_id",followedIds);}
+ const [r,er]=await Promise.all([postQuery,echoQuery]);
+ if(r.error){$("feedPosts").innerHTML='<p class="feed-empty">Could not load posts: '+esc(r.error.message)+'</p>';loading=false;return;}
+ if(er.error)console.warn("Reader echoes could not be loaded:",er.error.message);
+ const postRows=await enrich(r.data||[]);
+ const echoRows=er.error?[]:(er.data||[]);
+ let echoItems=[];
+ if(echoRows.length){
+  await getProfiles(echoRows.map(x=>x.user_id));
+  const originalResult=await db.from("reader_feed_posts").select("*").in("id",[...new Set(echoRows.map(x=>x.post_id))]);
+  if(originalResult.error)console.warn("Original posts for echoes could not be loaded:",originalResult.error.message);
+  const originals=await enrich(originalResult.data||[]);
+  const originalMap=new Map(originals.map(x=>[x.id,x]));
+  echoItems=echoRows.flatMap(echo=>{const original=originalMap.get(echo.post_id);return original?[{kind:"echo",echo,original,created_at:echo.created_at}]:[];});
+ }
+ cache.push(...postRows);
+ const combined=[
+  ...postRows.map(post=>({kind:"post",post,created_at:post.created_at})),
+  ...echoItems
+ ];
+ combined.sort((a,b)=>{
+  const delta=new Date(b.created_at)-new Date(a.created_at);
+  if(delta)return delta;
+  const score=x=>x.kind==="post"?Number(x.post.like_count||0)+Number(x.post.comment_count||0):0;
+  return score(b)-score(a);
+ });
+ hasMore=(r.data||[]).length===limit||echoRows.length===limit;
+ offset+=limit;
+ if(reset)$("feedPosts").innerHTML="";
+ if(!combined.length&&reset)$("feedPosts").innerHTML='<p class="feed-empty">No posts yet. Be the first to publish something thoughtful.</p>';
+ else $("feedPosts").insertAdjacentHTML("beforeend",combined.map(item=>item.kind==="post"?card(item.post):echoCard(item.echo,item.original)).join(""));
+ hydrateLinkPreviews($("feedPosts"));
+ observePostImpressions();
+ $("loadMorePosts").hidden=!hasMore;
+ loading=false;
 }
 async function comments(id){
  const box=$("comments-"+id),list=$("comment-list-"+id);box.hidden=false;list.innerHTML='<span class="feed-muted">Loading replies…</span>';
