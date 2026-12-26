@@ -288,3 +288,5 @@
   .about-grid,.book-collection-grid {grid-template-columns:1fr!important}
   .about-card,.book-collection-card,.activity-card {padding:14px!important}
 }
+
+.profile-edit-action[hidden],.profile-feature-card[hidden],.social-profile-actions [hidden] {display:none!important}
