@@ -29,7 +29,7 @@ async function init(){
  if(!uid)uid=user?.id||null;
  if(!uid){$("profileName").textContent="Sign in to view your reader profile";feedback("Sign in to open your profile, or use a reader profile link.");return;}
  if(user?.id===uid&&signOutProfileButton)signOutProfileButton.hidden=false;
- if(user?.id===uid){const completion=await withTimeout(db.from("profiles").select("profile_completed").eq("id",uid).maybeSingle(),"Reader onboarding check",6000).catch(()=>({data:null,error:true}));if(!completion.error&&completion.data?.profile_completed!==true){location.replace("profile-settings.html?onboarding=1");return;}}
+ if(user?.id===uid){const completion=await withTimeout(db.from("profiles").select("profile_completed,city,country_code,region,local_government_area").eq("id",uid).maybeSingle(),"Reader onboarding check",6000).catch(()=>({data:null,error:true}));const data=completion.data||{};const locationIncomplete=!data.country_code||!data.region||!data.city||(data.country_code==="NG"&&!data.local_government_area);if(!completion.error&&(data.profile_completed!==true||locationIncomplete)){location.replace("profile-settings.html?onboarding=1");return;}}
  const [pr,visibility]=await withTimeout(Promise.all([db.rpc("get_public_reader_profile",{target_user_id:uid}),db.rpc("get_reader_profile_visibility",{target_user_id:uid})]),"Reader profile",12000);
  let base=first(pr.data),feedOnly=false,privacy=first(visibility.data)||{};
  if(!base?.id&&!pr.error){
