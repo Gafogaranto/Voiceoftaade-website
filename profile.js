@@ -113,15 +113,33 @@ async function openFollowList(direction){
   $("followListTitle").textContent=title;
   followListItems.innerHTML='<p class="profile-empty">Loading readers…</p>';
   if(!followDialog.open)followDialog.showModal();
-  let result;try{result=await withTimeout(db.rpc("get_public_reader_follow_list",{target_user_id:uid,list_type:direction}),"Reader connections",10000);}catch(e){followListItems.innerHTML='<p class="profile-empty">This list is taking too long to respond. Please close it and try again.</p>';return;}const {data,error}=result;
-  if(error){followListItems.innerHTML='<p class="profile-empty">This list could not be loaded. '+esc(error.message)+'</p>';return;}
+  let result;
+  try{
+    result=await withTimeout(db.rpc("get_public_reader_follow_list",{target_user_id:uid,list_type:direction}),"Reader connections",10000);
+  }catch(e){
+    followListItems.innerHTML='<p class="profile-empty">This list is taking too long to respond. Please close it and try again.</p>';
+    return;
+  }
+  const {data,error}=result;
+  if(error){
+    followListItems.innerHTML='<p class="profile-empty">This list could not be loaded. '+esc(error.message)+'</p>';
+    return;
+  }
   const rows=Array.isArray(data)?data:[];
-  if(!rows.length){followListItems.innerHTML='<div class="profile-empty-card"><span>♧</span><h3>No '+title.toLowerCase()+' to show</h3><p>Reader connections will appear here when available.</p></div>';return;}
+  if(!rows.length){
+    followListItems.innerHTML='<div class="profile-empty-card"><span>♧</span><h3>No '+title.toLowerCase()+' to show</h3><p>Reader connections will appear here when available.</p></div>';
+    return;
+  }
+  const privateCount=rows.filter(reader=>reader.profile_visible===false||!reader.id).length;
   followListItems.innerHTML=rows.map(reader=>{
+    const visible=reader.profile_visible!==false&&!!reader.id;
+    if(!visible){
+      return '<div class="follow-list-reader follow-list-reader-private" aria-label="Private reader"><span class="follow-list-avatar" aria-hidden="true">R</span><span class="follow-list-reader-copy"><strong>Private reader</strong><small>This reader limits profile visibility</small></span><span class="follow-list-arrow" aria-hidden="true">•</span></div>';
+    }
     const initial=esc((reader.display_name||"V").trim().slice(0,1).toUpperCase());
     const avatar=reader.avatar_url?'<img src="'+esc(reader.avatar_url)+'" alt="">':initial;
     return '<a class="follow-list-reader" href="profile.html?id='+encodeURIComponent(reader.id)+'"><span class="follow-list-avatar">'+avatar+'</span><span class="follow-list-reader-copy"><strong>'+esc(reader.display_name||"Voiceoftaade reader")+'</strong><small>View reader profile</small></span><span class="follow-list-arrow" aria-hidden="true">↗</span></a>';
-  }).join("");
+  }).join("")+(privateCount?'<p class="follow-list-privacy-note">'+rows.length+' connections are included. '+privateCount+' reader'+(privateCount===1?"":"s")+' limit their profile details.</p>':"");
 }
 async function bindProfileActions(privacy){
  const own=user?.id===uid;
