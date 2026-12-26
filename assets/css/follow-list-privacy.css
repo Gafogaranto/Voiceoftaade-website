@@ -1,0 +1,22 @@
+/* Privacy aware follower and following rows. */
+.follow-list-items {display:grid;gap:8px}
+.follow-list-reader-private {
+  cursor:default;
+  background:#f7f5ef!important;
+  border:1px solid #ece7db;
+}
+.follow-list-reader-private .follow-list-avatar {
+  background:#e8e5dc!important;
+  color:#777c72!important;
+}
+.follow-list-reader-private .follow-list-reader-copy strong {color:#737b72}
+.follow-list-reader-private .follow-list-reader-copy small {color:#92978e}
+.follow-list-privacy-note {
+  margin:8px 2px 0;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#f6f3ea;
+  color:#758078;
+  font-size:.72rem;
+  line-height:1.55;
+}
