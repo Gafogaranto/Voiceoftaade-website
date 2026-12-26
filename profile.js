@@ -70,11 +70,8 @@ async function init(){
   const empty={data:[],error};
   return [empty,empty,empty,empty,empty,empty,empty,empty];
  });
- const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({...x,id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
- const pubReplies=(replies.data||[]).filter(x=>{
-  const parent=first(x.reader_feed_posts);
-  return parent&&(parent.visibility==="public"||user?.id===uid);
- }).map(x=>({id:x.id,kind:"Reply",text:x.body,created_at:x.created_at,community:"Reader conversation",parent:first(x.reader_feed_posts)}));
+ const pubPosts=(posts.data||[]).map(x=>({...x,id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
+ const pubReplies=(replies.data||[]).filter(x=>!!first(x.reader_feed_posts)).map(x=>({id:x.id,kind:"Reply",text:x.body,created_at:x.created_at,community:"Reader conversation",parent:first(x.reader_feed_posts)}));
  const likedPosts=(likes.data||[]).map(x=>({...first(x.reader_feed_posts),liked_at:x.created_at}))
   .filter(post=>post?.id&&(post.visibility==="public"||user?.id===uid));
  const imagePosts=[...new Map([...pubPosts,...likedPosts].filter(post=>post.image_path).map(post=>[post.id,post])).values()];
