@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles.css?v=20261112-platform-polish1"><link rel="stylesheet" href="assets/css/app-nav-v3.css?v=20261112-single-nav1"><link rel="stylesheet" href="assets/css/profile-social.css?v=20261221-creatorstats1">
 <script src="theme.js" defer></script><link rel="stylesheet" href="assets/css/mobile-compact.css?v=20261226-mobile-compact1">
 <link rel="stylesheet" href="assets/css/follow-list-privacy.css?v=20261226-follow-privacy1">
+<link rel="stylesheet" href="assets/css/profile-layout-v2.css?v=20261226-profile-layout2">
 </head>
 <body class="reader-social-page">
 <header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/voiceoftaade-primary-light.svg?v=20261226-transparent" alt="Voiceoftaade Publications"></a><nav aria-label="Primary navigation"></nav></header>
@@ -17,7 +18,19 @@
 <div class="social-profile-identity">
 <div class="social-avatar" id="profileAvatar">V</div>
 <div class="identity-copy"><h1 class="profile-name-line"><span id="profileName">Loading reader…</span><span id="founderBadge" class="founder-badge" hidden title="Founder and Creator of Voiceoftaade Publications" aria-label="Founder and Creator of Voiceoftaade Publications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.2l5-.7L12 2Z"/><path d="m8.5 17.5-.8 4 4.3-2.2 4.3 2.2-.8-4"/></svg><span>Founder &amp; Creator</span></span></h1><p id="profileHandle">@reader</p><p id="profileBio" class="social-bio">A member of the Voiceoftaade reading community.</p><div class="social-stats"><button type="button" class="profile-stat-link" id="followersLink" aria-label="View followers"><strong id="followersCount">0</strong><span>followers</span></button><button type="button" class="profile-stat-link" id="followingLink" aria-label="View following"><strong id="followingCount">0</strong><span>following</span></button><span class="profile-stat-static"><strong id="subscribersCount">0</strong><span>subscribers</span></span><span class="profile-stat-static"><strong id="postsCount">0</strong><span>posts</span></span></div></div>
-<div class="social-profile-actions"><button id="followButton" class="profile-primary" hidden>Follow</button><button id="messageRequestButton" class="profile-secondary" hidden>Message</button><div class="profile-menu-wrap"><button id="profileMenuButton" class="profile-menu-button" aria-expanded="false" aria-label="Profile menu">•••</button><div id="profileMenu" class="profile-menu" hidden><a id="editProfileMenu" href="profile-settings.html#profile" hidden>Edit profile</a><a id="settingsMenu" href="profile-settings.html" hidden>Settings & privacy</a><button id="shareProfileButton">Share profile</button><button id="signOutProfileButton" type="button" hidden>Sign out</button><button id="reportProfileButton" hidden>Report profile</button><button id="blockProfileButton" hidden>Block reader</button></div></div></div>
+<div class="social-profile-actions"><button id="shareProfileAction" class="profile-secondary profile-share-action" type="button">Share</button><a id="editProfileAction" class="profile-primary profile-edit-action" href="profile-settings.html#profile" hidden>Edit</a><button id="followButton" class="profile-primary" hidden>Follow</button><button id="messageRequestButton" class="profile-secondary" hidden>Message</button><div class="profile-menu-wrap"><button id="profileMenuButton" class="profile-menu-button" aria-expanded="false" aria-label="Profile menu">•••</button><div id="profileMenu" class="profile-menu" hidden><a id="editProfileMenu" href="profile-settings.html#profile" hidden>Edit profile</a><a id="settingsMenu" href="profile-settings.html" hidden>Settings & privacy</a><button id="shareProfileButton">Share profile</button><button id="signOutProfileButton" type="button" hidden>Sign out</button><button id="reportProfileButton" hidden>Report profile</button><button id="blockProfileButton" hidden>Block reader</button></div></div></div>
+</div>
+<div class="profile-feature-panels" aria-label="Reader profile overview">
+<button type="button" class="profile-feature-card" id="creatorStatsFeature">
+<span class="profile-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
+<span class="profile-feature-copy"><strong>Creator stats</strong><small id="profileCreatorStatsMeta">Followers, subscribers and publications</small></span>
+<span class="profile-feature-arrow" aria-hidden="true">›</span>
+</button>
+<button type="button" class="profile-feature-card profile-recommendations-feature" id="profileRecommendationsFeature">
+<span class="profile-feature-copy"><strong>Recommendations &amp; subscriptions</strong><small id="profileRecommendationsMeta">Discover books and reader recommendations</small></span>
+<span class="profile-recommendation-avatars" id="profileRecommendationAvatars" aria-hidden="true"></span>
+<span class="profile-feature-arrow" aria-hidden="true">›</span>
+</button>
 </div>
 <p id="profileFeedback" class="profile-feedback" role="status" aria-live="polite"></p>
 <nav class="social-profile-tabs" aria-label="Profile sections">
