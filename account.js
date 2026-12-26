@@ -91,11 +91,22 @@
       ? "linear-gradient(0deg,rgba(3,10,18,.65),transparent 65%),url('" + coverUrl.replace(/'/g, "%27") + "')"
       : "";
   }
+  function postAuthDestination() {
+    const allowedPages = new Set(["community.html","index.html","profile.html","profile-settings.html","activity.html","messages.html","books.html","journals.html","events.html","book-clubs.html"]);
+    const requested = new URLSearchParams(window.location.search).get("next") || "community.html";
+    try {
+      const target = new URL(requested, window.location.href);
+      const basePath = window.location.pathname.slice(0, window.location.pathname.lastIndexOf("/") + 1);
+      const page = target.pathname.startsWith(basePath) ? target.pathname.slice(basePath.length) : "";
+      if (target.origin !== window.location.origin || !allowedPages.has(page)) return "community.html";
+      return target.pathname + target.search + target.hash;
+    } catch (_) { return "community.html"; }
+  }
   async function showDashboard(user) {
     if (user?.id) {
       // Signed-in readers use the concise public-facing profile. Account editing and privacy
       // controls live behind the profile menu in profile-settings.html.
-      location.replace("index.html");
+      location.replace(postAuthDestination());
       return;
     }
     currentUser = user;
