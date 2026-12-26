@@ -338,26 +338,78 @@ async function submitEcho(withText){if(!user||!pendingEchoPost)return;const comm
 $("cancelEchoButton").addEventListener("click",closeEchoDialog);$("echoOnlyButton").addEventListener("click",()=>submitEcho(false));$("echoWithTextButton").addEventListener("click",()=>submitEcho(true));$("echoDialog").addEventListener("click",e=>{if(e.target===$("echoDialog"))closeEchoDialog();});
 $("closePostAnalytics").addEventListener("click",()=> $("postAnalyticsDialog").close());$("postAnalyticsDialog").addEventListener("click",e=>{if(e.target===$("postAnalyticsDialog"))$("postAnalyticsDialog").close();});
 $("feedPosts").addEventListener("click",async e=>{
- const link=e.target.closest("a[href]");if(link){const post=link.closest("[data-post-id]");if(post){try{const u=new URL(link.href);if(["http:","https:"].includes(u.protocol))trackPostEvent(post.dataset.postId,"outbound_click",u.hostname);}catch(_){}}}
-
- const b=e.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,act=b.dataset.action;
- if(act==="like"){if(!user){location.href="account.html";return;}b.disabled=true;const was=liked.has(id),r=was?await db.from("reader_feed_likes").delete().eq("post_id",id).eq("user_id",user.id):await db.from("reader_feed_likes").insert({post_id:id,user_id:user.id});b.disabled=false;if(r.error){say(r.error.message,true);return;}was?liked.delete(id):liked.add(id);const p=cache.find(x=>x.id===id);if(p)p.like_count=Math.max(0,p.like_count+(was?-1:1));b.classList.toggle("is-liked",!was);b.innerHTML=feedIcon("like")+"<span>"+(p?.like_count||0)+" Like</span>";}
- else if(act==="comments")await comments(id);
- else if(act==="analytics")await openPostAnalytics(id);
- else if(act==="save"){if(!user){location.href="account.html";return;}const was=savedPosts.has(id);b.disabled=true;const r=was?await db.from("reader_feed_saves").delete().eq("post_id",id).eq("user_id",user.id):await db.from("reader_feed_saves").insert({post_id:id,user_id:user.id});b.disabled=false;if(r.error){say(r.error.message,true);return;}was?savedPosts.delete(id):savedPosts.add(id);b.classList.toggle("is-saved",!was);b.innerHTML=feedIcon("save")+"<span>"+(was?"Save":"Saved")+"</span>";}
- else if(act==="echo"){if(!user){location.href="account.html";return;}if(echoedPosts.has(id)){b.disabled=true;const r=await db.from("reader_feed_echoes").delete().eq("post_id",id).eq("user_id",user.id);b.disabled=false;if(r.error){say(r.error.message,true);return;}echoedPosts.delete(id);await load(true);}else openEchoDialog(id);}
- else if(act==="share"){try{const completed=await sharePostImage(cache.find(x=>x.id===id));if(completed)trackPostEvent(id,"share");}catch(x){if(x.name!=="AbortError")say(x.message||"Could not create the share image.",true);}}
+ const link=e.target.closest("a[href]");
+ if(link){const item=link.closest("[data-post-id]");if(item){try{const u=new URL(link.href);if(["http:","https:"].includes(u.protocol))trackPostEvent(item.dataset.postId,"outbound_click",u.hostname);}catch(_){}}}
+ const button=e.target.closest("[data-action]");
+ if(!button)return;
+ const id=button.dataset.id,action=button.dataset.action,post=cache.find(x=>x.id===id);
+ if(action==="like"){
+  if(!user){location.href="account.html";return;}
+  button.disabled=true;const was=liked.has(id);
+  const r=was?await db.from("reader_feed_likes").delete().eq("post_id",id).eq("user_id",user.id):await db.from("reader_feed_likes").insert({post_id:id,user_id:user.id});
+  button.disabled=false;if(r.error){say(r.error.message,true);return;}
+  was?liked.delete(id):liked.add(id);if(post)post.like_count=Math.max(0,Number(post.like_count||0)+(was?-1:1));
+  button.classList.toggle("is-liked",!was);button.innerHTML=feedIcon("like")+'<span>'+(post?.like_count||0)+' Like</span>';
+ }else if(action==="comments")await comments(id);
+ else if(action==="analytics")await openPostAnalytics(id);
+ else if(action==="subscribe"){
+  if(!user){location.href="account.html";return;}if(!post)return;
+  button.disabled=true;
+  const r=await db.rpc("subscribe_to_reader_from_post",{target_creator_id:post.author_id,target_post_id:post.id});
+  button.disabled=false;if(r.error){say(r.error.message||"You could not subscribe to this writer.",true);return;}
+  creatorSubscriptions.add(post.author_id);
+  document.querySelectorAll('[data-action="subscribe"][data-author="'+post.author_id+'"]').forEach(item=>{
+   item.classList.add("is-subscribed");item.disabled=true;item.setAttribute("aria-label","Subscribed");
+   const label=item.querySelector("span:last-child");if(label)label.textContent="Subscribed";
+  });
+  say("You are now subscribed to this writer. Their subscriber channel is available in Chat.");
+ }else if(action==="save"){
+  if(!user){location.href="account.html";return;}const was=savedPosts.has(id);button.disabled=true;
+  const r=was?await db.from("reader_feed_saves").delete().eq("post_id",id).eq("user_id",user.id):await db.from("reader_feed_saves").insert({post_id:id,user_id:user.id});
+  button.disabled=false;if(r.error){say(r.error.message,true);return;}was?savedPosts.delete(id):savedPosts.add(id);
+  button.classList.toggle("is-saved",!was);button.innerHTML=feedIcon("save")+'<span>'+(was?"Save":"Saved")+'</span>';
+ }else if(action==="echo"){
+  if(!user){location.href="account.html";return;}
+  if(echoedPosts.has(id)){button.disabled=true;const r=await db.from("reader_feed_echoes").delete().eq("post_id",id).eq("user_id",user.id);button.disabled=false;if(r.error){say(r.error.message,true);return;}echoedPosts.delete(id);await load(true);}
+  else openEchoDialog(id);
+ }else if(action==="share"){
+  try{const done=await sharePostImage(post);if(done)trackPostEvent(id,"share");}
+  catch(error){if(error.name!=="AbortError")say(error.message||"Could not create the share image.",true);}
+ }else if(action==="copy-link"){
+  const url=new URL("community.html?post="+encodeURIComponent(id)+"#post-"+encodeURIComponent(id),location.href).href;
+  try{await navigator.clipboard.writeText(url);say("Post link copied.");}catch(_){say(url);}
+  button.closest("details")?.removeAttribute("open");
+ }else if(action==="not-interested"){
+  notInterested.add(id);
+  try{sessionStorage.setItem("vt-home-not-interested",JSON.stringify([...notInterested]));}catch(_){}
+  button.closest(".feed-post-card")?.remove();
+  rankedFeedItems=rankedFeedItems.filter(item=>item.kind!=="post"||item.post.id!==id);
+  say("We will show you fewer posts like this.");
+ }
 });
+
 $("feedPosts").addEventListener("submit",async e=>{
  const f=e.target.closest(".comment-form");if(!f)return;e.preventDefault();if(!user){location.href="account.html";return;}const body=f.elements.comment.value.trim();if(!body)return;const b=f.querySelector("button");b.disabled=true;const r=await db.from("reader_feed_comments").insert({post_id:f.dataset.post,author_id:user.id,body});b.disabled=false;if(r.error){say(r.error.message,true);return;}f.reset();await comments(f.dataset.post);const p=cache.find(x=>x.id===f.dataset.post);if(p)p.comment_count++;const trigger=document.querySelector('[data-action="comments"][data-id="'+f.dataset.post+'"]');if(trigger)trigger.innerHTML=feedIcon("comment")+"<span>"+p.comment_count+" Comment</span>";
 });
-$("suggestedReaders").addEventListener("click",async e=>{const b=e.target.closest("[data-follow]");if(!b)return;if(!user){location.href="account.html";return;}b.disabled=true;const r=await db.from("reader_follows").insert({follower_id:user.id,followed_id:b.dataset.follow});if(r.error){say(r.error.message,true);b.disabled=false;return;}b.textContent="Following";});
 (async()=>{
- $("year").textContent=new Date().getFullYear();if(!db){$("feedPosts").textContent="Unable to connect to the reading room.";return;}
- const s=await db.auth.getUser();user=s.data?.user||null;
- if(user){const p=await db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle();$("composerGreeting").textContent="Welcome back, "+(p.data?.display_name||"reader");$("composerAvatar").innerHTML=p.data?.avatar_url?'<img src="'+esc(p.data.avatar_url)+'" alt="">':esc(initials(p.data?.display_name));}
- else{$("composerGreeting").textContent="Join the conversation";$("postFeedback").textContent="Sign in to publish, like and comment.";}
- setPostType();await Promise.all([load(true),suggestions()]);
- db.channel("reader-feed-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"reader_feed_posts"},()=>{if(filter!=="following")load(true);}).subscribe();
+ $("year").textContent=new Date().getFullYear();
+ if(!db){$("feedPosts").textContent="Unable to connect to the Home feed.";return;}
+ const session=await db.auth.getSession();user=session.data?.session?.user||null;
+ if(user){
+  const p=await db.from("profiles").select("display_name,avatar_url").eq("id",user.id).maybeSingle();
+  $("composerGreeting").textContent="Welcome back, "+(p.data?.display_name||"reader");
+  $("composerAvatar").innerHTML=p.data?.avatar_url?'<img src="'+esc(p.data.avatar_url)+'" alt="">':esc(initials(p.data?.display_name));
+  $("homeComposerAvatar").innerHTML=p.data?.avatar_url?'<img src="'+esc(p.data.avatar_url)+'" alt="">':esc(initials(p.data?.display_name));
+  $("homeProfileAvatar").innerHTML=p.data?.avatar_url?'<img src="'+esc(p.data.avatar_url)+'" alt="">':esc(initials(p.data?.display_name));
+  const subs=await db.from("reader_creator_subscriptions").select("creator_id").eq("subscriber_id",user.id).eq("status","active");
+  creatorSubscriptions=new Set((subs.data||[]).map(x=>x.creator_id));
+ }else{
+  $("composerGreeting").textContent="Join the conversation";
+  $("homeComposerPrompt").textContent="Sign in to share a thought, a link or a moment…";
+  $("postFeedback").textContent="Sign in to publish, like and comment.";
+ }
+ try{notInterested=new Set(JSON.parse(sessionStorage.getItem("vt-home-not-interested")||"[]"));}catch(_){notInterested=new Set();}
+ setPostType();await load(true);
+ db.channel("reader-home-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"reader_feed_posts"},()=>load(true)).subscribe();
 })();
 })();
