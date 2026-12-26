@@ -13,6 +13,7 @@
 <main class="messenger-app" id="messengerApp">
 <aside class="messenger-rail" aria-label="Messaging sections">
 <button class="rail-item active" data-view="chats" title="Chats" aria-label="Chats"><span>▤</span><small>Chats</small></button>
+ <button class="rail-item" data-view="channels" title="Channels" aria-label="Subscriber channels"><span>◉</span><small>Channels</small></button>
 <a class="rail-item" href="community.html" title="Community" aria-label="Community"><span>●</span><small>Community</small></a>
 <a class="rail-item" href="activity.html" title="Activity" aria-label="Activity"><span>◉</span><small>Activity</small></a>
 <button class="rail-item" data-view="groups" title="Groups" aria-label="Groups"><span>♧</span><small>Groups</small></button>
@@ -27,7 +28,12 @@
 <div class="thread-list-heading"><span id="threadListLabel">RECENT CHATS</span><button id="refreshChats" title="Refresh chats" aria-label="Refresh chats">↻</button></div>
 <div id="threadList" class="thread-list" aria-live="polite"><div class="messenger-loading">Loading your chats…</div></div>
 </div>
-<div class="sidebar-view" id="sidebarGroups" hidden>
+<div class="sidebar-view" id="sidebarChannels" hidden>
+ <div class="messenger-sidebar-head"><div><span class="wa-kicker">CREATOR CONVERSATIONS</span><h1>Channels</h1></div></div>
+ <p class="sidebar-hint">Private conversations hosted by creators for their active subscribers.</p>
+ <div id="channelList" class="thread-list" aria-live="polite"><div class="messenger-loading">Loading your channels…</div></div>
+ </div>
+ <div class="sidebar-view" id="sidebarGroups" hidden>
 <div class="messenger-sidebar-head"><div><span class="wa-kicker">READ TOGETHER</span><h1>Groups</h1></div><button id="groupsCreateBtn" class="icon-button" title="Create group">＋</button></div>
 <p class="sidebar-hint">Create a reader group and keep the conversation moving.</p>
 <div id="groupList" class="thread-list"></div>
