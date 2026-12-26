@@ -100,7 +100,7 @@ function readSeenPostIds(){
  try{const value=JSON.parse(sessionStorage.getItem("vt-home-seen-posts")||"[]");return new Set(Array.isArray(value)?value:[]);}catch(_){return new Set();}
 }
 function writeSeenPostIds(ids){
- try{sessionStorage.setItem("vt-home-seen-posts",JSON.stringify([...ids].slice(-80)));}catch(_){}
+ try{sessionStorage.setItem("vt-home-seen-posts",JSON.stringify([...ids].slice(-500)));}catch(_){}
 }
 function rankHomePosts(posts,followedIds,subscribedIds){
  if(filter==="latest")return posts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
