@@ -115,7 +115,7 @@ async function init(){
   const body=isPost?(item.image_url?"":(item.title?item.title+"\n":"")+String(item.body||"")):String(item.text||item.body||"");
   const text=body?'<p>'+esc(body)+'</p>':"";
   const metaDate=kind==="Liked post"?(item.liked_at||item.created_at):item.created_at;
-  const originalLink=originalId?'<a class="profile-post-original-link" href="'+postHref(originalId)+'">View original post <span aria-hidden="true">↗</span></a>':"";
+  const originalLink=originalId?'<span class="profile-post-original-link">Open original post <span aria-hidden="true">↗</span></span>':"";
   return '<article class="profile-post '+(image?"profile-post-has-image":"")+'"><div class="post-meta"><span class="post-kind">'+esc(kind)+'</span><span>'+esc(item.community||"Voiceoftaade Home")+'</span><time>'+esc(date(metaDate))+'</time></div>'+image+(!image?text:"")+originalLink+'</article>';
  };
  $("profilePosts").innerHTML=pubPosts.length?pubPosts.map(post=>renderTimelineItem(post,"Post")).join(""):'<div class="profile-empty-card"><span>V</span><h3>No posts yet</h3><p>When this reader publishes, their writing will appear here.</p></div>';
