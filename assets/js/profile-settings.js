@@ -99,7 +99,7 @@ async function updateNigeriaLgas(selectedLga=""){
 }
 async function init(){if(!db){location.href="account.html";return;}const {data:{session}}=await db.auth.getSession();user=session?.user;if(!user){location.href="account.html";return;}
  $("accountEmail").textContent=user.email||"Not available";$("backToProfile").href="profile.html?id="+user.id;
- const [p,v]=await Promise.all([db.from("profiles").select("display_name,username,profile_completed,avatar_url,cover_url,bio,location,website_url,reading_interests,profession,education,city,country,country_code,region,local_government_area,postal_code,favourite_genres,currently_reading,favourite_quote").eq("id",user.id).maybeSingle(),db.from("reader_profile_privacy").select("*").eq("user_id",user.id).maybeSingle()]);
+ const [p,v]=await Promise.all([db.from("profiles").select("display_name,username,profile_completed,avatar_url,cover_url,bio,location,website_url,reading_interests,profession,education,city,country,country_code,region,local_government_area,postal_code,favourite_genres,currently_reading,favourite_quote,official_follow_prompt_dismissed_at").eq("id",user.id).maybeSingle(),db.from("reader_profile_privacy").select("*").eq("user_id",user.id).maybeSingle()]);
  if(p.error)throw p.error;profile=p.data||{};onboardingMode=profile.profile_completed!==true||!profile.country_code||!profile.region||!profile.city||(profile.country_code==="NG"&&!profile.local_government_area);renderOnboardingState();
  $("settingUsername").value=profile.username||"";$("settingName").value=profile.display_name||user.user_metadata?.display_name||"";$("settingBio").value=profile.bio||"";$("settingLocation").value=profile.location||"";$("settingWebsite").value=profile.website_url||"";$("settingInterests").value=profile.reading_interests||"";$("settingProfession").value=profile.profession||"";$("settingEducation").value=profile.education||"";$("settingCity").value=profile.city||"";$("settingPostalCode").value=profile.postal_code||"";$("settingGenres").value=profile.favourite_genres||"";$("settingCurrentlyReading").value=profile.currently_reading||"";$("settingQuote").value=profile.favourite_quote||"";await initLocationSelectors();
  $("avatarPreview").innerHTML=profile.avatar_url?'<img src="'+profile.avatar_url+'" alt="">':(profile.display_name||"V").slice(0,1).toUpperCase();
@@ -111,8 +111,43 @@ async function init(){if(!db){location.href="account.html";return;}const {data:{
 function setUsernameStatus(message,state){const node=$("usernameAvailability");if(!node)return;node.textContent=message;node.dataset.state=state||"";}
 async function checkUsernameAvailability(value){const candidate=String(value||"").trim().toLowerCase();if(!USERNAME_PATTERN.test(candidate)){setUsernameStatus("Use 3–24 characters: lowercase letters, numbers, underscores or hyphens. Start with a letter or number.","invalid");return false;}const result=await db.rpc("is_reader_username_available",{candidate});if(result.error){setUsernameStatus("We could not verify availability. Please try again.","invalid");throw result.error;}const available=result.data===true;setUsernameStatus(available?"@"+candidate+" is available.":"That username is already taken or reserved. Choose another one.",available?"available":"taken");return available;}
 function scheduleUsernameCheck(){clearTimeout(usernameCheckTimer);const candidate=$("settingUsername").value.trim().toLowerCase();$("settingUsername").value=candidate;if(!candidate){setUsernameStatus("Choose a username to check availability.","");return;}setUsernameStatus("Checking username availability…","checking");usernameCheckTimer=setTimeout(()=>checkUsernameAvailability(candidate).catch(()=>{}),450);}
-function renderOnboardingState(){if(!onboardingMode)return;document.body.classList.add("onboarding-mode");$("onboardingIntro").hidden=false;$("officialFollowCard").hidden=false;$("backToProfile").hidden=true;document.querySelectorAll("[data-settings-tab]").forEach(button=>{if(button.dataset.settingsTab!=="profile")button.hidden=true;});document.querySelectorAll("[data-settings-panel]").forEach(panel=>{panel.hidden=panel.dataset.settingsPanel!=="profile";});}
-async function ensureOfficialFollow(silent=false){if(!user)return false;const result=await db.from("reader_follows").insert({follower_id:user.id,followed_id:OFFICIAL_READER_ID});if(result.error&&result.error.code!=="23505"){if(!silent)status("officialFollowStatus","We could not confirm the official follow. Please try again.",true);throw result.error;}officialFollowReady=true;if(!silent){status("officialFollowStatus","You are following Voiceoftaade. Official updates will appear in your reader feed.");$("profileSettingsForm").scrollIntoView({behavior:"smooth",block:"start"});$("settingUsername").focus({preventScroll:true});}$("officialFollowContinue").disabled=true;$("officialFollowSkip").disabled=true;return true;}
+function renderOnboardingState(){
+ if(!onboardingMode)return;
+ document.body.classList.add("onboarding-mode");
+ $("onboardingIntro").hidden=false;
+ const isOfficialAccount=user?.id===OFFICIAL_READER_ID;
+ const dismissed=!!profile.official_follow_prompt_dismissed_at;
+ $("officialFollowCard").hidden=isOfficialAccount||dismissed;
+ if(isOfficialAccount||dismissed)officialFollowReady=true;
+ $("backToProfile").hidden=true;
+ document.querySelectorAll("[data-settings-tab]").forEach(button=>{if(button.dataset.settingsTab!=="profile")button.hidden=true;});
+ document.querySelectorAll("[data-settings-panel]").forEach(panel=>{panel.hidden=panel.dataset.settingsPanel!=="profile";});
+}
+async function ensureOfficialFollow(silent=false){
+ if(!user)return false;
+ if(user.id!==OFFICIAL_READER_ID){
+  const follow=await db.rpc("set_reader_follow",{target_user_id:OFFICIAL_READER_ID,should_follow:true});
+  if(follow.error){
+   if(!silent)status("officialFollowStatus","We could not confirm the official follow. Please try again.",true);
+   throw follow.error;
+  }
+  if(follow.data!==true)throw new Error("The official Voiceoftaade follow could not be confirmed.");
+ }
+ const dismissedAt=profile.official_follow_prompt_dismissed_at||new Date().toISOString();
+ const saved=await db.from("profiles").update({official_follow_prompt_dismissed_at:dismissedAt}).eq("id",user.id);
+ if(saved.error)throw saved.error;
+ profile.official_follow_prompt_dismissed_at=dismissedAt;
+ officialFollowReady=true;
+ $("officialFollowCard").hidden=true;
+ $("officialFollowContinue").disabled=true;
+ $("officialFollowSkip").disabled=true;
+ if(!silent){
+  status("officialFollowStatus",user.id===OFFICIAL_READER_ID?"Your official account does not need to follow itself.":"You are connected to Voiceoftaade. This prompt will not appear again.");
+  $("profileSettingsForm").scrollIntoView({behavior:"smooth",block:"start"});
+  $("settingUsername").focus({preventScroll:true});
+ }
+ return true;
+}
 async function uploadImage(file,kind){if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){status("profileSaveStatus","Choose a JPG, PNG or WebP image smaller than 2 MB.",true);return;}const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+kind+"-"+Date.now()+"."+ext;status("profileSaveStatus","Uploading "+kind+"…");const up=await db.storage.from("reader-avatars").upload(path,file,{contentType:file.type,upsert:true});if(up.error){status("profileSaveStatus",up.error.message,true);return;}const url=db.storage.from("reader-avatars").getPublicUrl(path).data.publicUrl;const patch=kind==="avatar"?{avatar_url:url}:{cover_url:url};const save=await db.from("profiles").update(patch).eq("id",user.id);if(save.error){status("profileSaveStatus",save.error.message,true);return;}profile={...profile,...patch};if(kind==="avatar")$("avatarPreview").innerHTML='<img src="'+url+'" alt="">';else $("coverPreview").style.backgroundImage='linear-gradient(90deg,#092e2555,#092e2500),url("'+url+'")';status("profileSaveStatus",kind==="avatar"?"Profile photo updated.":"Cover photo updated.");}
 async function loadProfileLibrary(){
  const [books,recs]=await Promise.all([db.from("reader_profile_books").select("*").eq("user_id",user.id).order("created_at",{ascending:false}),db.from("reader_profile_recommendations").select("*").eq("user_id",user.id).order("created_at",{ascending:false})]);
