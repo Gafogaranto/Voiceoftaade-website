@@ -186,7 +186,7 @@ async function openFollowList(direction){
 }
 async function bindProfileActions(privacy){
  const own=!!user&&user.id===uid;
- $("editProfileAction").hidden=!own;
+ $("editProfileAction").hidden=true;
  $("shareProfileAction").hidden=false;
  $("settingsMenu").hidden=!own;
  $("creatorStatsFeature").hidden=!own;
