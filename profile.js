@@ -58,27 +58,44 @@ async function init(){
  if(p.website_url){let u=p.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.website_url;$("aboutWebsite").replaceChildren(a);}else $("aboutWebsite").textContent="Not shared";
  const [counts,posts,replies,activity,bookItems,readerRecs,subscriptionCounts]=await withTimeout(Promise.all([
   db.rpc("get_reader_follow_counts",{target_user_id:uid}),
-  db.from("reader_feed_posts").select("id,title,body,visibility,created_at").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
+  db.from("reader_feed_posts").select("id,title,body,visibility,created_at,post_type,image_path,caption").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
   db.from("reader_feed_comments").select("id,body,created_at,reader_feed_posts(title,visibility,author_id)").eq("author_id",uid).order("created_at",{ascending:false}).limit(40),
   db.rpc("get_reader_public_activity",{target_user_id:uid}),
   db.from("reader_profile_books").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   db.from("reader_profile_recommendations").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   db.rpc("get_reader_creator_subscription_counts",{target_creator_id:uid})
  ]),"Reader activity and collections",14000).catch(error=>{feedback("Your profile loaded, but some activity is temporarily unavailable: "+error.message);const empty={data:[],error};return [empty,empty,empty,empty,empty,empty,empty];});
- const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
+ const pubPosts=(posts.data||[]).filter(x=>x.visibility==="public"||user?.id===uid).map(x=>({...x,id:x.id,kind:"Post",text:(x.title?x.title+"\n":"")+x.body,created_at:x.created_at,community:"Voiceoftaade Reading Room"}));
  const pubReplies=(replies.data||[]).filter(x=>{const p=first(x.reader_feed_posts);return p&&(p.visibility==="public"||user?.id===uid);}).map(x=>({id:x.id,kind:"Comment",text:x.body,created_at:x.created_at,community:"Reader conversation"}));
+ await Promise.all(pubPosts.map(async post=>{
+  if(!post.image_path)return;
+  const image=await db.storage.from("reader-feed-images").createSignedUrl(post.image_path,3600);
+  post.image_url=image.error?null:image.data?.signedUrl||null;
+ }));
  const contributions=[...pubPosts,...pubReplies].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- $("followersCount").textContent=counts.data?.[0]?.followers||0;$("followingCount").textContent=counts.data?.[0]?.following||0;const sc=first(subscriptionCounts.data)||{};$("subscribersCount").textContent=Number(sc.total_subscribers||0).toLocaleString();$("postsCount").textContent=pubPosts.length;$("postCountLabel").textContent=pubPosts.length+" posts";
- $("profilePosts").innerHTML=contributions.length?contributions.map(x=>'<article class="profile-post"><div class="post-meta"><span class="post-kind">'+esc(x.kind)+'</span><span>'+esc(x.community||"Public conversation")+'</span><time>'+esc(date(x.created_at))+'</time></div><p>'+esc(x.text)+'</p></article>').join(""):'<div class="profile-empty-card"><span></span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
+ const followerTotal=Number(counts.data?.[0]?.followers||0),followingTotal=Number(counts.data?.[0]?.following||0),sc=first(subscriptionCounts.data)||{},subscriberTotal=Number(sc.total_subscribers||0);
+ $("followersCount").textContent=followerTotal;$("followingCount").textContent=followingTotal;$("subscribersCount").textContent=subscriberTotal.toLocaleString();$("postsCount").textContent=pubPosts.length;$("postCountLabel").textContent=pubPosts.length+" posts";
+ $("profileCreatorStatsMeta").textContent=subscriberTotal.toLocaleString()+" subscribers · "+followerTotal.toLocaleString()+" followers · "+pubPosts.length.toLocaleString()+" posts";
+ const bookRows=bookItems.data||[],readerRows=(readerRecs.data||[]).slice(0,12);
+ const publicBookRecommendations=bookRows.filter(x=>x.item_type==="recommendation").length;
+ $("profileRecommendationsMeta").textContent=publicBookRecommendations.toLocaleString()+" book recommendations · "+readerRows.length.toLocaleString()+" reader recommendations";
+ const profilePostMap=new Map(pubPosts.map(post=>[post.id,post]));
+ $("profilePosts").innerHTML=contributions.length?contributions.map(x=>{
+  const post=x.kind==="Post"?profilePostMap.get(x.id):null;
+  const image=post?.image_url?'<figure class="profile-post-media"><img src="'+esc(post.image_url)+'" alt="'+esc(post.caption||post.title||"Reader image")+'" loading="lazy"><figcaption>'+(post.title?'<strong>'+esc(post.title)+'</strong>':"")+(post.caption||post.body?'<p>'+esc(post.caption||post.body)+'</p>':"")+'</figcaption></figure>':"";
+  const text=post&&post.image_url?"":'<p>'+esc(x.text)+'</p>';
+  return '<article class="profile-post '+(image?"profile-post-has-image":"")+'"><div class="post-meta"><span class="post-kind">'+esc(x.kind)+'</span><span>'+esc(x.community||"Public conversation")+'</span><time>'+esc(date(x.created_at))+'</time></div>'+image+text+'</article>';
+ }).join(""):'<div class="profile-empty-card"><span>V</span><h3>No posts yet</h3><p>When this reader publishes in the Reading Room, their writing will appear here.</p></div>';
  const a=first(activity.data)||{};
  const renderCollection=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,16).map(x=>'<div class="collection-row"><span>▤</span><strong>'+esc(journalNames[x.journal_id]||x.journal_id||"Reading entry")+'</strong><small>'+esc(date(x.created_at||x.last_read_at))+'</small></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
  renderCollection("publicFavourites",privacy.favourites_visibility==="private"&&user?.id!==uid?null:a.favourites);
  renderCollection("publicSaved",privacy.saved_collections_visibility==="private"&&user?.id!==uid?null:a.saved);
- const bookRows=bookItems.data||[],favouriteBooksVisible=privacy.favourite_books_visibility!=="private"||user?.id===uid,recommendationsVisible=privacy.recommendations_visibility!=="private"||user?.id===uid;
+ const favouriteBooksVisible=privacy.favourite_books_visibility!=="private"||user?.id===uid,recommendationsVisible=privacy.recommendations_visibility!=="private"||user?.id===uid;
  const renderBooks=(id,rows)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.slice(0,20).map(x=>'<div class="collection-row"><span>▤</span><div><strong>'+esc(x.book_title)+'</strong><small>'+esc(x.book_author||"")+'</small>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+(x.book_url?'<a href="'+esc(x.book_url)+'" target="_blank" rel="noopener noreferrer">View book</a>':"")+'</div></div>').join(""):'<p class="profile-empty">Nothing shared here yet.</p>';};
  renderBooks("publicFavouriteBooks",favouriteBooksVisible?bookRows.filter(x=>x.item_type==="favourite"):null);
  renderBooks("publicBookRecommendations",recommendationsVisible?bookRows.filter(x=>x.item_type==="recommendation"):null);
- const readerRows=(readerRecs.data||[]).slice(0,12),readerCards=await withTimeout(Promise.all(readerRows.map(async x=>{const r=await db.rpc("get_public_reader_profile_card",{target_user_id:x.recommended_user_id});const p=first(r.data);return {...x,profile:p};})),"Reader recommendations",8000).catch(()=>[]);
+ const readerCards=await withTimeout(Promise.all(readerRows.map(async x=>{const r=await db.rpc("get_public_reader_profile_card",{target_user_id:x.recommended_user_id});const p=first(r.data);return {...x,profile:p};})),"Reader recommendations",8000).catch(()=>[]);
+ $("profileRecommendationAvatars").innerHTML=readerCards.filter(x=>x.profile?.id).slice(0,4).map(x=>'<span class="profile-recommendation-avatar">'+(x.profile.avatar_url?'<img src="'+esc(x.profile.avatar_url)+'" alt="">':esc((x.profile.display_name||"R").slice(0,1)))+'</span>').join("");
  $("publicReaderRecommendations").innerHTML=readerCards.length?readerCards.filter(x=>x.profile?.id).map(x=>'<div class="collection-row"><span>♧</span><div><strong><a href="profile.html?id='+encodeURIComponent(x.profile.id)+'">'+esc(x.profile.display_name||"Reader")+'</a></strong>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+'</div></div>').join(""):'<p class="profile-empty">No reader recommendations shared yet.</p>';
  const reading=privacy.reading_activity_visibility==="private"&&user?.id!==uid?null:a.reading_activity;
  renderCollection("publicReadingActivity",Array.isArray(reading)?reading.map(x=>({...x,created_at:x.last_read_at, journal_id:x.journal_id+" · "+Math.round(Number(x.progress_percent)||0)+"% read"})):null);
@@ -142,8 +159,10 @@ async function openFollowList(direction){
   }).join("")+(privateCount?'<p class="follow-list-privacy-note">'+rows.length+' connections are included. '+privateCount+' reader'+(privateCount===1?"":"s")+' limit their profile details.</p>':"");
 }
 async function bindProfileActions(privacy){
- const own=user?.id===uid;
+ const own=!!user&&user.id===uid;
  $("editProfileMenu").hidden=!own;
+ $("editProfileAction").hidden=!own;
+ $("shareProfileAction").hidden=false;
  $("settingsMenu").hidden=!own;
  
  if(own){
@@ -165,6 +184,8 @@ async function bindProfileActions(privacy){
   }
  }
  $("shareProfileButton").onclick=shareProfile;
+ $("creatorStatsFeature").onclick=()=>tab(own?"insights":"activity");
+ $("profileRecommendationsFeature").onclick=()=>tab("books");
  $("reportProfileButton").onclick=reportProfile;
  $("blockProfileButton").onclick=blockProfile;
 }
