@@ -120,10 +120,10 @@ function rankHomePosts(posts,followedIds,subscribedIds){
   if(count<2){diverse.push(item.post);authors.set(item.post.author_id,count+1);}else deferred.push(item.post);
  }
  const unseen=readSeenPostIds();
- let fresh=diverse.filter(p=>!unseen.has(p.id));
- if(fresh.length<Math.min(limit,diverse.length))fresh=diverse;
+ let fresh=[...diverse,...deferred].filter(p=>!unseen.has(p.id));
+ if(!fresh.length)fresh=[...diverse,...deferred];
  const official=posts.filter(p=>p.author_id===OFFICIAL_CREATOR_ID).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,3);
- return [...official,...fresh,...deferred.filter(p=>!fresh.some(x=>x.id===p.id))];
+ return [...official,...fresh];
 }
 async function load(reset=false){
  if(loading)return;
@@ -184,17 +184,16 @@ async function load(reset=false){
     ...echoItems
    ];
    if(filter==="latest")rankedFeedItems.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-   const seen=readSeenPostIds();
-   if(filter!=="latest"){
-    let marked=[...seen];
-    rankedFeedItems.filter(x=>x.kind==="post"&&x.post.author_id!==OFFICIAL_CREATOR_ID).forEach(x=>{if(marked.length<80)marked.push(x.post.id);});
-    writeSeenPostIds(new Set(marked));
-   }
   }
   if(offset>=rankedFeedItems.length&&reset===false){hasMore=false;$("loadMorePosts").hidden=true;loading=false;return;}
   const page=rankedFeedItems.slice(offset,offset+limit);
   offset+=page.length;
   if(reset)$("feedPosts").innerHTML="";
+  if(filter!=="latest"){
+   const seen=readSeenPostIds();
+   page.filter(item=>item.kind==="post"&&item.post.author_id!==OFFICIAL_CREATOR_ID).forEach(item=>seen.add(item.post.id));
+   writeSeenPostIds(seen);
+  }
   if(!page.length&&reset)$("feedPosts").innerHTML='<p class="feed-empty">No posts have been published here yet. Start the conversation.</p>';
   else if(page.length)$("feedPosts").insertAdjacentHTML("beforeend",page.map(item=>item.kind==="post"?card(item.post):echoCard(item.echo,item.original)).join(""));
   hydrateLinkPreviews($("feedPosts"));
