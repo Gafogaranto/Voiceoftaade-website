@@ -157,7 +157,7 @@ async function suggestions(){
  const target=$("readerStories");if(target){
   target.innerHTML='<span class="feed-muted">Finding recent reader updates…</span>';
   let q=db.from("reader_feed_posts").select("id,author_id,title,body,image_path,created_at").order("created_at",{ascending:false}).limit(40);
-  if(user){const f=await db.from("reader_follows").select("followed_id").eq("follower_id",user.id);const ids=(f.data||[]).map(x=>x.followed_id);if(ids.length)q=q.in("author_id",ids);}
+  // Stories introduce public reader posts across the community, not only followed accounts.
   const r=await q;if(!r.error){
    const rows=r.data||[];
    await getProfiles(rows.map(x=>x.author_id));
