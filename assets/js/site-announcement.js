@@ -13,7 +13,6 @@
       else document.body.insertBefore(bar, document.body.firstChild);
     }
     bar.classList.add("vt-global-announcement");
-    bar.removeAttribute("data-seasonal-announcement");
     bar.textContent = "IDEAS · PERSPECTIVES · PURPOSE";
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

@@ -8,10 +8,10 @@
 <link rel="icon" href="assets/icon-192.png" type="image/png"><link rel="stylesheet" href="styles.css?v=20261112-platform-polish1"><link rel="stylesheet" href="free-reading.css?v=20261028-free1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><script src="theme.js?v=20261028-library-nav2"></script>
 <link rel="stylesheet" href="assets/css/app-nav-v3.css?v=20261112-single-nav2">
-<link rel="stylesheet" href="assets/css/mobile-compact.css?v=20261226-mobile-compact1">
+<link rel="stylesheet" href="assets/css/mobile-compact.css?v=20270102-mobile-compact2">
 </head>
 <body class="inner-page free-reading-page">
-<div class="announcement">VOICEOFTAADE · FREE READING ROOM</div>
+<div class="announcement">IDEAS · PERSPECTIVES · PURPOSE</div>
 <header class="site-header"><a class="brand" href="index.html" aria-label="Voiceoftaade home"><img class="brand-logo" src="assets/voiceoftaade-primary-light.svg?v=20261226-transparent" alt="Voiceoftaade Publications logo"></a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Main navigation"><a href="index.html">Home</a><a href="books.html">Library</a><a href="store.html">Store</a><a href="journals.html">Journal</a><a href="about.html">About Us</a><a href="community.html">Community</a><a class="nav-cta" href="contact.html">Contact</a><a class="account-avatar-link" href="account.html" aria-label="Open your reader profile" title="Reader profile"><span class="account-avatar" aria-hidden="true">♙</span></a></nav></header>
 <main>
 <section class="free-hero"><p class="eyebrow">READ A LITTLE. REFLECT DEEPLY.</p><h1>A quiet corner for <em>clearer thinking.</em></h1><p>These original Voiceoftaade reflections are free to read. Take one idea with you, test it against your own experience, and keep what helps you live more deliberately.</p><div class="free-hero-actions"><a class="button button-gold" href="#reflections">Start reading ↓</a><button class="button button-outline" id="downloadWorksheet" type="button">Download reflection worksheet ↓</button></div><p class="free-disclaimer">Free original reading from Voiceoftaade Publications. These essays are not chapters from the paid ebook.</p></section>
@@ -30,5 +30,5 @@ const menuToggle=document.getElementById('menuToggle'),mainNav=document.getEleme
 document.getElementById('downloadWorksheet').addEventListener('click',()=>{const text='VOICEOFTAADE PUBLICATIONS\nPERSONAL REFLECTION WORKSHEET\n\n1. What idea stood out to me today?\n\n__________________________________________________\n\n2. What do I know for certain, and what am I assuming?\n\n__________________________________________________\n\n3. What is one perspective I have not considered?\n\n__________________________________________________\n\n4. What boundary or small promise would help me act with intention?\n\n__________________________________________________\n\n5. What is one practical step I will take, and when?\n\n__________________________________________________\n\nRead · Reflect · Live deliberately.\nVoiceoftaade Publications';const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Voiceoftaade-Reflection-Worksheet.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);});
 </script><script src="premium-ux.js?v=20261028-premium4" defer></script>
 <script src="assets/js/app-nav.js?v=20261221-signout1" defer></script>
-<script src="assets/js/site-announcement.js?v=20261226-announcement1" defer></script>
+<script src="assets/js/site-announcement.js?v=20270102-announcement2" defer></script>
 </body></html>

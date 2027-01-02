@@ -142,11 +142,7 @@
   .vt-sdg-card h3 { font-size: .92rem !important; }
   .vt-sdg-card-content > p { font-size: .7rem !important; }
   .vt-section-kicker { font-size: .53rem !important; margin-bottom: 18px !important; }
-  .vt-seasonal-feature { padding: 20px 16px !important; gap: 16px !important; border-radius: 14px !important; }
-  .vt-seasonal-copy h2 { font-size: 1.65rem !important; }
-  .vt-seasonal-copy > p:not(.vt-seasonal-eyebrow) { font-size: .84rem !important; line-height: 1.55 !important; }
-  .vt-seasonal-aside { padding: 14px !important; }
-  .vt-countdown-grid strong { font-size: 1.25rem !important; }
+
   .site-footer { padding: 30px 16px 16px !important; }
   .site-footer p, .footer-bottom { font-size: .72rem !important; line-height: 1.5 !important; }
   .site-footer .brand-logo, .footer-brand .brand-logo { max-height: 72px !important; width: min(100%, 240px) !important; }
@@ -180,4 +176,20 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Shared mobile resilience refinements. */
+@media (max-width: 680px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  img, video, canvas, iframe, svg { max-width: 100%; }
+  pre, code, table { max-width: 100%; }
+  pre { overflow-x: auto; }
+  p, li, a, button, label, small { overflow-wrap: anywhere; }
+  .announcement { overflow-wrap: anywhere; text-wrap: balance; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #b58a43 !important;
+    outline-offset: 3px !important;
+  }
+  .site-header, .site-header nav, main, .inner-page, .section, .site-footer { min-width: 0; }
 }
